@@ -21,6 +21,8 @@ https://github.com/sergioSN/openchamber-go-to-definition.git
 
 El repositorio y el ZIP estándar incluyen el editor compilado. No necesitas instalar herramientas de desarrollo, un modelo de IA ni servidores de lenguaje. La interfaz sigue el tema de OpenChamber y está disponible en español e inglés.
 
+**¿Qué versión instalo?** Los ZIP enlazados corresponden a la versión 1.1.0. Para obtener la corrección del desplazamiento a definiciones lejanas en inglés, instala por Git o [compila cualquiera de los dos ZIP desde el código actual](docs/development.es.md#compilar).
+
 **¿Vista previa en blanco en OpenChamber Web?** Desactiva el icono del ojo para comprobar el código en el editor nativo y vuelve a activarlo para recargar la vista previa. Si tienes cambios sin guardar, haz una copia antes de cerrar la pestaña o recargar el navegador. Si sigue sin aparecer la barra, comprueba que la extensión está activa para ese proyecto en **Configuración → Extensiones**.
 
 ## Lenguajes y ejemplos

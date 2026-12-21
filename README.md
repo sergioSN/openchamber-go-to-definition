@@ -25,6 +25,8 @@ https://github.com/sergioSN/openchamber-go-to-definition.git
 
 The repository and the standard ZIP include the compiled editor. The standard edition works without a development toolchain, AI model or language server. It follows the host theme and has English and Spanish labels.
 
+**Which version should I install?** The linked ZIPs are version 1.1.0. For the fix that scrolls to off-screen definitions in English, install from Git or [build either ZIP from the current source](docs/development.md#build).
+
 **Blank preview in OpenChamber Web?** Toggle the eye icon off to check the native source, then back on to reload the preview. If you have unsaved edits, make a copy before closing the tab or refreshing the browser. If the toolbar still does not appear, check that the extension is enabled for this project under **Settings → Extensions**.
 
 <a name="lenguajes-y-ejemplos"></a>
