@@ -115,21 +115,95 @@ function conventional(base: string, from: string, kind: GlobalKind, name: string
   return [...new Set(candidates.filter((path): path is string => !!path))]
 }
 
+// Composer emits one entry per line. Only recognize literal paths anchored
+// at the two directories we already know. Never interpret PHP expressions.
+function* entries(text: string) {
+  for (const raw of text.split('\n')) {
+    const line = raw.trim()
+    const key = /^'([^']*)'\s*=>/.exec(line)
+    if (!key) continue
+    const value = line.slice(key[0].length, line.endsWith(',') ? -1 : undefined).trim()
+    yield { name: key[1]!.replaceAll('\\\\', '\\'), value }
+  }
+}
+
+function literalPath(expression: string, base: string, vendor: string) {
+  const path = /^\$(vendorDir|baseDir)(?:\s*\.\s*'\/([^']*)')?$/.exec(expression.trim())
+  return path ? relativePath(path[1] === 'vendorDir' ? vendor : base, path[2] ?? '') : null
+}
+
+function generatedRules(text: string, base: string, vendor: string): Layout {
+  const layout = empty()
+  for (const { name: prefix, value } of entries(text)) {
+    let paths: string
+    if (value.startsWith('array(') && value.endsWith(')')) paths = value.slice(6, -1)
+    else if (value.startsWith('[') && value.endsWith(']')) paths = value.slice(1, -1)
+    else continue
+    for (const expression of paths.split(',')) {
+      const directory = literalPath(expression, base, vendor)
+      if (directory !== null) layout.rules.push({ prefix, directory, base })
+    }
+  }
+  return layout
+}
+
+function packageLayout(text: string, vendor: string): Layout {
+  const layout = empty()
+  const data = json(text)
+  const groups = Array.isArray(data) ? [data] : [object(data).packages, object(data)['packages-dev']]
+  for (const packages of groups) {
+    if (!Array.isArray(packages)) continue
+    for (const pkg of packages) {
+      const { name, autoload } = object(pkg)
+      if (typeof name !== 'string' || !/^[\w.-]+\/[\w.-]+$/.test(name)) continue
+      const base = relativePath(vendor, name)
+      if (base) extend(layout, base, autoload)
+    }
+  }
+  // A directory classmap for every package would require a vendor scan.
+  layout.classmap = []
+  return layout
+}
+
+function packagePaths(layout: Layout, kind: GlobalKind, name: string) {
+  if (kind === 'class') return mapped(layout, kind, name)
+  // Only inspect bootstrap files in packages with a matching namespace.
+  const dirs = layout.rules.filter((r) => name.startsWith(r.prefix)).map((r) => r.base)
+  const files = layout.files.filter((f) => dirs.some((d) => d && f.startsWith(d + '/')))
+  return mapped({ ...layout, files }, kind, name)
+}
+
 /** One lookup uses one snapshot of Composer metadata. No PHP is executed. */
 export class Composer {
   private read: ReadFile
   private from: string
+  private original: string
+  private dependencyPaths = new Set<string>()
   private project?: Promise<{ layout: Layout; base: string; vendor: string | null }>
-  private packages?: Promise<Layout>
+  private generated?: Layout
+  private installed?: Layout
+  private locked?: Layout
+  private classes?: Map<string, string>
 
-  constructor(read: ReadFile, from: string) {
+  constructor(read: ReadFile, from: string, original = from) {
     this.read = read
     this.from = from
+    this.original = original
   }
 
   private async load() {
+    // An installed library's own composer.json describes the package, not
+    // the autoloader that installed it. Keep the project's custom vendor-dir.
+    if (this.original !== this.from && !this.from.split('/').includes('vendor')) {
+      const owner = await this.manifest(this.original)
+      if (owner.vendor && this.from.startsWith(owner.vendor + '/')) return owner
+    }
+    return this.manifest(this.from)
+  }
+
+  private async manifest(from: string) {
     const layout = empty()
-    const dirs = this.from.split('/').slice(0, -1)
+    const dirs = from.split('/').slice(0, -1)
     // Prefer the nearest package for monorepos. Always consider the project root.
     const vendorAt = dirs.lastIndexOf('vendor')
     if (vendorAt >= 0) dirs.length = vendorAt
@@ -155,22 +229,15 @@ export class Composer {
     return { layout, base: '', vendor: 'vendor' }
   }
 
-  private async installed(vendor: string) {
-    const layout = empty()
-    const path = relativePath(vendor, 'composer/installed.json')
-    if (!path) return layout
-    const text = await this.read(path)
-    if (!text) return layout
-    const data = json(text)
-    const packages = Array.isArray(data) ? data : object(data).packages
-    if (!Array.isArray(packages)) return layout
-    for (const pkg of packages) {
-      const { name, autoload } = object(pkg)
-      if (typeof name !== 'string' || !/^[\w.-]+\/[\w.-]+$/.test(name)) continue
-      const base = relativePath(vendor, name)
-      if (base) extend(layout, base, autoload)
-    }
-    return layout
+  private async metadata(base: string, file: string) {
+    const path = relativePath(base, file)
+    return path ? ((await this.read(path)) ?? '') : ''
+  }
+
+  // Suggest a path only when Composer mapped a class to a file the host
+  // couldn't find. A missing method on an existing class is a different case.
+  missingDependency(paths: string[]) {
+    return paths.find((path) => this.dependencyPaths.has(path))
   }
 
   // PHP functions have no filename requirement. As a last resort look only
@@ -202,17 +269,37 @@ export class Composer {
     // Avoid loading a large dependency list on successful first-party jumps.
     if (list && kind !== 'class' && name.includes('\\')) yield* this.siblings(layout, name, list)
     yield* conventional(base, this.from, kind, name)
-    if (vendor !== null) {
-      const packages = await (this.packages ??= this.installed(vendor))
-      // Composer can list hundreds of dependency bootstrap files. Only inspect
-      // those in packages declaring a matching namespace for this symbol.
-      if (kind !== 'class') {
-        const dirs = packages.rules.filter((r) => name.startsWith(r.prefix)).map((r) => r.base)
-        const files = packages.files.filter((f) => dirs.some((d) => d && f.startsWith(d + '/')))
-        yield* mapped({ ...packages, files, classmap: [] }, kind, name)
-      } else {
-        yield* mapped({ ...packages, classmap: [] }, kind, name)
-      }
+    if (vendor === null) return
+    for await (const path of this.dependencies(kind, name, base, vendor)) {
+      if (vendor && path.startsWith(vendor + '/')) this.dependencyPaths.add(path)
+      yield path
     }
+  }
+
+  private async *dependencies(kind: GlobalKind, name: string, base: string, vendor: string) {
+    if (kind === 'class') {
+      this.generated ??= generatedRules(
+        await this.metadata(vendor, 'composer/autoload_psr4.php'),
+        base,
+        vendor,
+      )
+      yield* mapped(this.generated, kind, name)
+    }
+    this.installed ??= packageLayout(await this.metadata(vendor, 'composer/installed.json'), vendor)
+    yield* packagePaths(this.installed, kind, name)
+    if (kind === 'class') {
+      if (!this.classes) {
+        this.classes = new Map()
+        const text = await this.metadata(vendor, 'composer/autoload_classmap.php')
+        for (const entry of entries(text)) {
+          const path = literalPath(entry.value, base, vendor)
+          if (path && /\.php$/i.test(path)) this.classes.set(entry.name, path)
+        }
+      }
+      const path = this.classes.get(name)
+      if (path) yield path
+    }
+    this.locked ??= packageLayout(await this.metadata(base, 'composer.lock'), vendor)
+    yield* packagePaths(this.locked, kind, name)
   }
 }

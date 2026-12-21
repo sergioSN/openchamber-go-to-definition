@@ -279,3 +279,166 @@ test('navigation is bounded and can be superseded', async () => {
     name: 'AbortError',
   })
 })
+test('Composer generated PSR-4 maps resolve vendor interfaces, inherited methods and constants', async () => {
+  const files = {
+    'vendor/composer/autoload_psr4.php': String.raw`<?php
+    return array(
+        'Example\\Console\\' => array($vendorDir . '/example/other', $vendorDir . '/example/console'),
+    );`,
+    'vendor/example/console/Input/Options.php': String.raw`<?php namespace Example\Console\Input; interface Options { public function getOption(string $name); }`,
+    'vendor/example/console/Command.php': String.raw`<?php namespace Example\Console; class Command { public function addOption(){} }`,
+    'vendor/example/console/Input/Flag.php': String.raw`<?php namespace Example\Console\Input; class Flag { const REQUIRED=1; }`,
+  }
+  const header = String.raw`<?php namespace Project\Console; use Example\Console\Input\Options; use Example\Console\Command; use Example\Console\Input\Flag; `
+  const path = 'vendor/example/console/Input/Options.php'
+  await lands(header + 'function run(|>Options $in){}', path, 'Options', files)
+  await lands(header + 'function run(Options $in){ $in->|>getOption("name"); }', path, 'getOption', files)
+  await lands(
+    header + 'class Export extends Command {function configure(){ $this->|>addOption(); }}',
+    'vendor/example/console/Command.php',
+    'addOption',
+    files,
+  )
+  await lands(header + 'Flag::|>REQUIRED;', 'vendor/example/console/Input/Flag.php', 'REQUIRED', files)
+})
+test('Composer class maps handle legacy files under custom vendor-dir and project paths', async () => {
+  const files = {
+    'sub/composer.json': JSON.stringify({ config: { 'vendor-dir': 'deps' } }),
+    'sub/deps/composer/autoload_classmap.php': String.raw`<?php
+    return array(
+      'Tools\\Report' => $vendorDir . '/example/reports/lib/all.php',
+      'Local\\Report' => $baseDir . '/old/reports.php',
+    );`,
+    'sub/deps/example/reports/lib/all.php': String.raw`<?php namespace Tools; class Report {}`,
+    'sub/old/reports.php': String.raw`<?php namespace Local; class Report {}`,
+  }
+  await lands(
+    String.raw`<?php new \Tools\|>Report();`,
+    'sub/deps/example/reports/lib/all.php',
+    'Report',
+    files,
+    'sub/src/Job.php',
+  )
+  await lands(
+    String.raw`<?php new \Local\|>Report();`,
+    'sub/old/reports.php',
+    'Report',
+    files,
+    'sub/src/Job.php',
+  )
+})
+test('lock metadata supplies regular and dev packages when installed.json is unavailable', async () => {
+  for (const field of ['packages', 'packages-dev']) {
+    const files = {
+      'composer.lock': JSON.stringify({
+        [field]: [{ name: 'example/console', autoload: { 'psr-4': { 'Example\\Console\\': '' } } }],
+      }),
+      'vendor/example/console/Input.php': String.raw`<?php namespace Example\Console; interface Input { function option(); }`,
+    }
+    await lands(
+      String.raw`<?php use Example\Console\Input; function run(Input $in){$in->|>option();}`,
+      'vendor/example/console/Input.php',
+      'option',
+      files,
+    )
+    assert.deepEqual(await lookup(String.raw`<?php new \Example\Console\|>Missing();`, files), [])
+  }
+})
+test('report the expected dependency path only when the mapped PHP file is absent', async () => {
+  const missing: string[] = []
+  const current = source(
+    String.raw`<?php use Example\Console\Options; function run(Options $input){ $input->getOption(); }`,
+  )
+  const target = linkAt(current.index.links, current.content.indexOf('getOption'))!.target
+  const path = 'vendor/example/console/Options.php'
+  const files: Record<string, string> = {
+    'composer.lock': JSON.stringify({
+      packages: [{ name: 'example/console', autoload: { 'psr-4': { 'Example\\Console\\': '' } } }],
+    }),
+  }
+  const run = () =>
+    resolveDefinition(target, {
+      current,
+      original: current,
+      analyze: async (t) => analyzePhp(t),
+      read: async (p) => files[p] ?? null,
+      missingDependency: (file) => missing.push(file),
+    })
+  assert.deepEqual(await run(), [])
+  assert.deepEqual(missing, [path])
+  files[path] = String.raw`<?php namespace Example\Console; interface Options {}`
+  files['vendor/composer/autoload_psr4.php'] = String.raw`<?php
+    'Example\\Console\\' => array($vendorDir . '/example/other', $vendorDir . '/example/console'),
+  `
+  assert.deepEqual(await run(), [])
+  assert.deepEqual(missing, [path])
+})
+for (const vendor of ['vendor', 'deps']) {
+  test('a second jump from ' + vendor + ' uses the project maps, including for diagnostics', async () => {
+    const original = source(String.raw`<?php new \First\Client();`, 'src/Run.php')
+    const path = vendor + '/example/second/Base.php'
+    const current = source(
+      String.raw`<?php namespace First; class Client extends \Second\Base {}`,
+      vendor + '/example/first/Client.php',
+    )
+    const target = linkAt(current.index.links, current.content.indexOf('Base'))!.target
+    const files: Record<string, string> = {
+      'composer.json': JSON.stringify({ config: { 'vendor-dir': vendor } }),
+      [vendor + '/example/first/composer.json']: JSON.stringify({ name: 'example/first' }),
+      [vendor + '/composer/autoload_psr4.php']: String.raw`<?php
+          'Second\\' => array($vendorDir . '/example/second'),
+      `,
+      [path]: String.raw`<?php namespace Second; class Base {}`,
+    }
+    const hints: string[] = []
+    const run = () =>
+      resolveDefinition(target, {
+        current,
+        original,
+        analyze: async (t) => analyzePhp(t),
+        read: async (p) => files[p] ?? null,
+        missingDependency: (file) => hints.push(file),
+      })
+    assert.equal((await run())[0]?.file.path, path)
+    assert.deepEqual(hints, [])
+    delete files[path]
+    assert.deepEqual(await run(), [])
+    assert.deepEqual(hints, [path])
+  })
+}
+test('Composer generated paths never evaluate code or escape the project', async () => {
+  const reads: string[] = []
+  const current = source(String.raw`<?php new \Bad\Thing();`)
+  const target = current.index.links.at(-1)!.target
+  await resolveDefinition(target, {
+    current,
+    original: current,
+    analyze: async (t) => analyzePhp(t),
+    read: async (p) => {
+      reads.push(p)
+      if (p.endsWith('autoload_psr4.php'))
+        return String.raw`<?php
+        'Bad\\' => array($baseDir . '/../outside', $vendorDir . '/.git', getenv('SECRET')),
+        'Bad\\' => array($baseDir . '/ignore' . run()),
+      `
+      if (p.endsWith('autoload_classmap.php'))
+        return String.raw`<?php
+        'Bad\\Thing' => $vendorDir . '/../../secret.php',
+        'Bad\\Thing' => $baseDir . '/.env',
+        'Bad\\Thing' => $baseDir . '/wrong.php' . run(),
+      `
+      return null
+    },
+  })
+  assert.ok(reads.some((p) => p.endsWith('autoload_psr4.php')))
+  assert.ok(
+    !reads.some(
+      (p) =>
+        p.includes('..') ||
+        p.includes('.git') ||
+        p.includes('ignore') ||
+        p.includes('wrong') ||
+        p.includes('.env'),
+    ),
+  )
+})

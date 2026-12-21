@@ -21,7 +21,7 @@ https://github.com/sergioSN/openchamber-go-to-definition.git
 
 El repositorio y el ZIP estándar incluyen el editor compilado. No necesitas instalar herramientas de desarrollo, un modelo de IA ni servidores de lenguaje. La interfaz sigue el tema de OpenChamber y está disponible en español e inglés.
 
-**¿Qué versión instalo?** Los ZIP enlazados corresponden a la versión 1.1.0. Para obtener la corrección del desplazamiento a definiciones lejanas en inglés, instala por Git o [compila cualquiera de los dos ZIP desde el código actual](docs/development.es.md#compilar).
+**¿Qué versión instalo?** Los ZIP enlazados corresponden a la versión 1.1.0. Para obtener las mejoras de Composer y la corrección del desplazamiento a definiciones lejanas en inglés, instala por Git o [compila cualquiera de los dos ZIP desde el código actual](docs/development.es.md#compilar).
 
 **¿Vista previa en blanco en OpenChamber Web?** Desactiva el icono del ojo para comprobar el código en el editor nativo y vuelve a activarlo para recargar la vista previa. Si tienes cambios sin guardar, haz una copia antes de cerrar la pestaña o recargar el navegador. Si sigue sin aparecer la barra, comprueba que la extensión está activa para ese proyecto en **Configuración → Extensiones**.
 
@@ -51,6 +51,12 @@ No hay cobertura universal. Una llamada dinámica, una dependencia externa, un m
 | Llamada desde una plantilla Vue | Definición en TypeScript |
 | --- | --- |
 | ![Llamada a calculate en la plantilla Vue](docs/images/vue-call.png) | ![Función calculate declarada en price.ts](docs/images/vue-definition.png) |
+
+### Librerías PHP instaladas con Composer
+
+En un comando de Symfony Console, pulsa `InputInterface` en `run(InputInterface $input)` para abrir `vendor/symfony/console/Input/InputInterface.php`. Pulsa `getOption` en `$input->getOption('format')` para ir a la declaración del método en la interfaz. También puedes seguir un método heredado como `$this->addOption(...)` hasta `Command.php`.
+
+Abre el proyecto que contiene `composer.json`. OpenChamber necesita poder leer el código PHP instalado dentro de ese proyecto. Puedes mantener `vendor/` en `.gitignore`. Si las dependencias solo están dentro de un contenedor, comparte la carpeta con el entorno que ejecuta OpenChamber o ejecuta OpenChamber en ese entorno. `composer.lock` permite localizar la librería, pero no contiene su código. La extensión nunca descarga paquetes.
 
 ## Controles y guardado
 

@@ -22,6 +22,7 @@ type Context = {
   analyze: Analyze
   signal?: AbortSignal
   position?: number
+  missingDependency?: (path: string) => void
 }
 
 const MAX_READS = 72
@@ -91,7 +92,7 @@ export async function resolveDefinition(target: Link['target'], context: Context
     return unique(
       await resolveSymbol(target, current, { load, read, list, check, position: context.position }),
     )
-  const composer = new Composer(read, current.path)
+  const composer = new Composer(read, current.path, original.path)
 
   async function find(
     kind: GlobalKind,
@@ -108,12 +109,20 @@ export async function resolveDefinition(target: Link['target'], context: Context
       const found = matches(known)
       if (found) return found
     }
+    const absent: string[] = []
     for await (const path of composer.candidates(kind, name, searchSiblings ? list : undefined)) {
       if (files.has(path)) continue
       const file = await load(path)
-      if (!file) continue
+      if (!file) {
+        if (contents.get(path) === null) absent.push(path)
+        continue
+      }
       const found = matches(file)
       if (found) return found
+    }
+    if (kind === 'class' && context.missingDependency) {
+      const missing = composer.missingDependency(absent)
+      if (missing) context.missingDependency(missing)
     }
   }
 

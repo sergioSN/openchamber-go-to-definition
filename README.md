@@ -25,7 +25,7 @@ https://github.com/sergioSN/openchamber-go-to-definition.git
 
 The repository and the standard ZIP include the compiled editor. The standard edition works without a development toolchain, AI model or language server. It follows the host theme and has English and Spanish labels.
 
-**Which version should I install?** The linked ZIPs are version 1.1.0. For the fix that scrolls to off-screen definitions in English, install from Git or [build either ZIP from the current source](docs/development.md#build).
+**Which version should I install?** The linked ZIPs are version 1.1.0. For the latest Composer support and the fix that scrolls to off-screen definitions in English, install from Git or [build either ZIP from the current source](docs/development.md#build).
 
 **Blank preview in OpenChamber Web?** Toggle the eye icon off to check the native source, then back on to reload the preview. If you have unsaved edits, make a copy before closing the tab or refreshing the browser. If the toolbar still does not appear, check that the extension is enabled for this project under **Settings → Extensions**.
 
@@ -59,6 +59,12 @@ Static analysis cannot always infer runtime types, magic methods, dynamic names 
 | Vue template | TypeScript function |
 | --- | --- |
 | ![Hovering over calculate in Vue](docs/images/en/vue-call.png) | ![The definition in price.ts](docs/images/en/vue-definition.png) |
+
+### PHP libraries installed with Composer
+
+In a Symfony Console command, click `InputInterface` in `run(InputInterface $input)` to open `vendor/symfony/console/Input/InputInterface.php`. Click `getOption` in `$input->getOption('format')` to jump to the method on that interface. Calls such as `$this->addOption(...)` also follow an inherited method to `Command.php`.
+
+Open the project that contains `composer.json`. OpenChamber needs read access to the installed PHP source within that project. You can keep `vendor/` in `.gitignore`. If dependencies exist only inside a container, share the dependency directory with the environment running OpenChamber or run OpenChamber in that environment. A lockfile can locate a library but cannot supply its code. The extension never downloads packages.
 
 <a name="controles-y-guardado"></a>
 

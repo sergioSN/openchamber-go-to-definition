@@ -107,3 +107,21 @@ test('namespace fallback is limited to 24 local PHP filenames', async () => {
   assert.equal(candidates.filter((p) => p.startsWith('src/Support/file')).length, 24)
   assert.ok(candidates.every((p) => !p.includes('test.php') && !p.includes('x.php')))
 })
+
+test('skip oversized optional Composer indexes without dropping the PHP file size error', async () => {
+  const files = projectReader({
+    stat: async () => ({ kind: 'file', size: 2_000_001, mtime: 1 }),
+    readFile: async () => {
+      throw new HostRequestError('FILE_TOO_LARGE', 'too large')
+    },
+    listDir: async () => assert.fail(),
+  })
+  for (const path of [
+    'vendor/composer/installed.json',
+    'app/composer.lock',
+    'deps/composer/autoload_classmap.php',
+    'vendor/composer/autoload_psr4.php',
+  ])
+    assert.equal(await files.read(path), null)
+  await assert.rejects(files.read('app/Service.php'), { code: 'FILE_TOO_LARGE' })
+})
