@@ -1,78 +1,95 @@
-# Go to Definition para OpenChamber
+# Go to Definition for OpenChamber
 
-[English](docs/README.en.md) · [Descargar ZIP](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition.zip) · [Ejemplos](examples) · [Desarrollo y pruebas](docs/development.md)
+<a name="go-to-definition-para-openchamber"></a>
 
-Haz clic en `total` dentro de `$this->pricing->total($items)` para ver dónde se declara el método. El editor sigue el `use`, abre `Pricing.php` y resalta la línea exacta. Puedes seguir otras llamadas y volver con **Alt + ←** sin perder tu posición ni los cambios sin guardar.
+[Español](README.es.md) · [Download ZIP](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition.zip) · [Examples](examples) · [Build and test](docs/development.md)
 
-| Llamada en `Checkout.php` | Definición en `Pricing.php` |
+Click `total` in `$this->pricing->total($items)`. The editor follows the PHP `use` statement, opens `Pricing.php` and highlights the line that declares `Pricing::total()`. Follow another call and use **Alt + ←** to get back to the same position, with your edits and undo history intact.
+
+| Call in `Checkout.php` | Declaration in `Pricing.php` |
 | --- | --- |
-| ![El editor subraya total en la línea 18 de Checkout.php](docs/images/call.png) | ![Declaración de total resaltada en la línea 13 de Pricing.php](docs/images/definition.png) |
+| ![Hovering over total on line 18](docs/images/en/call.png) | ![The declaration on line 13 is highlighted](docs/images/en/definition.png) |
 
-## Instalar
+<a name="instalar"></a>
 
-1. En OpenChamber **2.11.0 o posterior**, abre **Configuración → Extensiones → Añadir extensión**.
-2. Pega la dirección de Git de abajo o elige **Examinar archivo ZIP** y selecciona [el paquete estándar](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition.zip).
-3. Añade la extensión y autoriza el acceso a los archivos. Puedes limitarlo a un proyecto en el diálogo de instalación.
-4. Abre un archivo compatible desde **Archivos**. Si ves el editor nativo, pulsa el icono del ojo **Vista previa**. Busca la barra **Go to Definition** encima del código. En la configuración puede figurar como **Sin panel** porque se abre en el propio archivo.
+## Install
+
+1. Open **Settings → Extensions → Add extension** in OpenChamber 2.11.0 or later.
+2. Paste the Git URL below or choose the [standard ZIP](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition.zip).
+3. Choose **Add** and allow access to project files. Use the folder setting to limit the extension to selected projects.
+4. Open a supported file from **Files**. Select the eye icon for **Preview** if the built-in source editor is showing. Look for the **Go to Definition** toolbar. Settings may list the extension as having no panel.
 
 ```text
 https://github.com/sergioSN/openchamber-go-to-definition.git
 ```
 
-El repositorio y el ZIP estándar incluyen el editor compilado. No necesitas instalar herramientas de desarrollo, un modelo de IA ni servidores de lenguaje. La interfaz sigue el tema de OpenChamber y está disponible en español e inglés.
+The repository and the standard ZIP include the compiled editor. The standard edition works without a development toolchain, AI model or language server. It follows the host theme and has English and Spanish labels.
 
-## Lenguajes y ejemplos
+**Blank preview in OpenChamber Web?** Toggle the eye icon off to check the native source, then back on to reload the preview. If you have unsaved edits, make a copy before closing the tab or refreshing the browser. If the toolbar still does not appear, check that the extension is enabled for this project under **Settings → Extensions**.
 
-El análisis local sigue referencias del proyecto a partir de las importaciones, los tipos visibles y la estructura de sus archivos. Pulsa el nombre de un lenguaje para abrir un ejemplo.
+<a name="lenguajes-y-ejemplos"></a>
 
-| Lenguaje | Archivos | Qué puedes seguir |
+## Coverage
+
+Local analysis uses imports, visible types and project files to find definitions. Select a language below to see a call you can try.
+
+| Language | File extensions | Examples of local navigation |
 | --- | --- | --- |
-| [PHP](examples/shop/src/Controller/Checkout.php#L18) | `.php` | `use`, `use function`, alias, clases, propiedades tipadas, métodos, traits, herencia y Composer |
-| [JavaScript](examples/languages/calls/summary.js#L3) y [TypeScript](examples/languages/calls/receipt.ts#L4) | `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`, `.cts` | Importaciones, reexportaciones, CommonJS, objetos, clases y alias de `tsconfig` o `jsconfig` |
-| React con [JSX](examples/languages/calls/Cart.jsx#L4) o [TSX](examples/languages/calls/Cart.tsx#L4) | `.jsx`, `.tsx` | Componentes importados y funciones en expresiones JSX |
-| [Vue](examples/languages/calls/Receipt.vue#L6) | `.vue` | Componentes, llamadas y eventos en plantillas, importaciones de `script setup` |
-| [Python](examples/languages/calls/receipt.py#L5) | `.py`, `.pyi` | Importaciones absolutas y relativas, alias, paquetes, clases y métodos |
-| [Java](examples/languages/calls/Receipt.java#L7) | `.java` | Paquetes, importaciones estáticas, métodos y campos tipados |
-| [C#](examples/languages/calls/Receipt.cs#L7) | `.cs` | Espacios de nombres, `using`, alias, `using static` y métodos |
-| [Go](examples/languages/calls/receipt.go#L6) | `.go` | Paquetes locales según `go.mod`, funciones y métodos con receptor |
-| [Rust](examples/languages/calls/main.rs#L5) | `.rs` | `use`, `mod`, alias, `crate`, `super` e implementaciones `impl` |
+| [PHP](examples/shop/src/Controller/Checkout.php#L18) | `.php` | `use`, `use function`, aliases, typed properties, constructor injection, traits, inheritance and Composer |
+| [JavaScript](examples/languages/calls/summary.js#L3) and [TypeScript](examples/languages/calls/receipt.ts#L4) | `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`, `.cts` | ESM imports and re-exports, CommonJS, objects, classes, local `tsconfig` and `jsconfig` paths |
+| React with [JSX](examples/languages/calls/Cart.jsx#L4) or [TSX](examples/languages/calls/Cart.tsx#L4) | `.jsx`, `.tsx` | Imported components and handlers in JSX expressions |
+| [Vue](examples/languages/calls/Receipt.vue#L6) | `.vue` | Components, template expressions, event handlers and `script setup` imports |
+| [Python](examples/languages/calls/receipt.py#L5) | `.py`, `.pyi` | Absolute and relative imports, package initializers, aliases and methods |
+| [Java](examples/languages/calls/Receipt.java#L7) | `.java` | Packages, static imports, methods and typed fields |
+| [C#](examples/languages/calls/Receipt.cs#L7) | `.cs` | Namespaces, `using`, aliases, `using static` and methods |
+| [Go](examples/languages/calls/receipt.go#L6) | `.go` | Project packages from `go.mod`, functions and receiver methods |
+| [Rust](examples/languages/calls/main.rs#L5) | `.rs` | `use`, `mod`, aliases, `crate`, `super` and `impl` methods |
 
-No hay cobertura universal. Una llamada dinámica, una dependencia externa, un método mágico o un tipo que solo se conoce en ejecución pueden quedar sin resolver. Si hay varias definiciones candidatas, puedes elegir por archivo y línea.
+Static analysis cannot always infer runtime types, magic methods, dynamic names or external dependencies. When the editor finds multiple declarations it offers a choice of locations.
 
-## Prueba dos recorridos
+<a name="prueba-dos-recorridos"></a>
 
-- **PHP.** Abre [`examples/shop`](examples/shop) como proyecto. En [`Checkout.php`](examples/shop/src/Controller/Checkout.php#L18), pulsa `total` para ir a [`Pricing.php`, línea 13](examples/shop/src/Service/Pricing.php#L13). Pulsa `apply` para seguir hasta [`Discount.php`, línea 9](examples/shop/src/Support/Discount.php#L9). Vuelve al origen y prueba `formatPrice`. El alias de `use function` lleva a [`money.php`](examples/shop/src/Support/money.php#L7).
-- **Vue → TypeScript → JavaScript.** Abre [`examples/languages`](examples/languages). Pulsa `calculate` en la plantilla de [`Receipt.vue`](examples/languages/calls/Receipt.vue#L6) y luego `subtotal` en [`price.ts`](examples/languages/pricing/price.ts#L4). Llegarás a [`amount.js`](examples/languages/pricing/amount.js#L1).
+## Try it
 
-| Llamada desde una plantilla Vue | Definición en TypeScript |
+- **PHP.** Open [`examples/shop`](examples/shop) as a project. Click `total` on [line 18 of `Checkout.php`](examples/shop/src/Controller/Checkout.php#L18) to go to [`Pricing.php` line 13](examples/shop/src/Service/Pricing.php#L13). Follow `Discount::apply` to [`Discount.php` line 9](examples/shop/src/Support/Discount.php#L9). Return to the original file and click `formatPrice`. Its `use function` alias leads to [`money.php` line 7](examples/shop/src/Support/money.php#L7).
+- **Vue → TypeScript → JavaScript.** Open [`examples/languages`](examples/languages). Click `calculate` in the template of [`Receipt.vue`](examples/languages/calls/Receipt.vue#L6), then `subtotal` in [`price.ts`](examples/languages/pricing/price.ts#L4). You will land in [`amount.js`](examples/languages/pricing/amount.js#L1).
+
+| Vue template | TypeScript function |
 | --- | --- |
-| ![Llamada a calculate en la plantilla Vue](docs/images/vue-call.png) | ![Función calculate declarada en price.ts](docs/images/vue-definition.png) |
+| ![Hovering over calculate in Vue](docs/images/en/vue-call.png) | ![The definition in price.ts](docs/images/en/vue-definition.png) |
 
-## Controles y guardado
+<a name="controles-y-guardado"></a>
 
-| Acción | Cómo hacerlo |
+## Editing and shortcuts
+
+| Action | How to do it |
 | --- | --- |
-| Ir a la definición | Clic en el símbolo, **Ctrl / ⌘ + clic** o **F12** |
-| Reservar los clics normales para editar | Desactiva el botón del puntero en la barra del editor |
-| Atrás y adelante | Flechas de la barra o **Alt + ← / →** |
-| Volver directamente al archivo original | Flecha con barra vertical |
-| Copiar la ruta del destino | Clic en la ruta de la barra de la extensión |
-| Buscar en el archivo visible | Lupa o **Ctrl / ⌘ + F** |
-| Cancelar la búsqueda de una definición | **Esc** |
+| Go to a definition | Click a symbol, **Ctrl / ⌘ + click** or press **F12** |
+| Use ordinary clicks for editing | Turn off the pointer button in the toolbar |
+| Go back or forward | Toolbar arrows or **Alt + ← / →** |
+| Return to the original file | Arrow with a vertical bar |
+| Copy the path of a definition | Click the path in the toolbar |
+| Search the visible file | Magnifying glass or **Ctrl / ⌘ + F** |
+| Cancel a lookup or close the list of matches | **Esc** |
 
-**Solo es editable el archivo que abriste desde el árbol.** Los demás archivos se muestran completos en modo de lectura dentro de la misma vista. Para editar el destino, ábrelo desde **Archivos**. Si guardas mientras consultas una definición, OpenChamber guarda el documento original. El [SDK 2.11.1](https://github.com/openchamber/openchamber/blob/main/packages/sdk/API.md#file-editors) permite añadir un editor en Vista previa. No ofrece una API para interceptar clics en el editor nativo ni para abrir otra pestaña nativa en una línea concreta.
+The editor remembers your click and line wrapping preferences on this device when supported.
 
-## Variante opcional con LSP
+**Only the file opened from the tree is editable.** OpenChamber owns its tab, manual save, autosave and line endings. If you save while viewing a definition, OpenChamber gets the original buffer. Other files appear in full as read-only views. To edit a destination file, open it from **Files**. The [file editor API](https://github.com/openchamber/openchamber/blob/main/packages/sdk/API.md#file-editors) in SDK 2.11.1 cannot intercept clicks in the native source editor or open a native tab at a path and line.
 
-Si trabajas con tipos inferidos o llamadas que el análisis local no identifica, puedes usar el [ZIP con LSP](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition-lsp.zip). Las dos versiones tienen el mismo identificador. Instala solo una.
+<a name="variante-opcional-con-lsp"></a>
 
-Esta variante pide permiso para ejecutar un servicio en el equipo de OpenChamber. Requiere el servidor del lenguaje instalado allí. El botón **LSP** empieza desactivado en cada editor. Actívalo solo si confías en el proyecto y en el servidor, que se ejecuta con tus permisos. Si no obtiene una definición, la extensión intenta el análisis local. [Servidores compatibles, permisos y configuración](docs/lsp.md).
+## Optional language servers
 
-## Privacidad y límites
+For additional type inference, install the [LSP ZIP](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition-lsp.zip). Both editions have the same ID. Install only one at a time.
 
-- La versión estándar pide `files`, que agrupa lectura y escritura en OpenChamber. Para localizar definiciones solo consulta archivos y directorios del proyecto. El guardado del original lo gestiona OpenChamber.
-- El análisis estándar se ejecuta en el navegador. No ejecuta código del proyecto ni envía el contenido a servicios externos. Solo persisten en el dispositivo las preferencias de clic y ajuste de líneas cuando el host lo permite.
-- Se analizan hasta 2 millones de caracteres por archivo. Cada salto tiene límites de lectura y tiempo. [Detalles técnicos](docs/development.md).
-- Probado en OpenChamber Web 2.11.1 con Chromium en Linux. La extensión de OpenChamber para VS Code no carga estos editores.
+The LSP package needs the service permission and a language server on the machine running OpenChamber. The **LSP** button starts off in every editor. Enable it only for projects and servers you trust. Language servers run with your user permissions and may execute project tools. The extension falls back to local analysis when the server is unavailable or has no result. See the [list of commands and configuration guide](docs/lsp.md). Only the TypeScript and Python servers have been verified end to end with real language processes.
 
-[Licencia MIT](LICENSE) · [Licencias de los componentes incluidos](NOTICE)
+<a name="privacidad-y-límites"></a>
+
+## Permissions and limits
+
+The `files` permission combines project read and write access. The standard edition uses `stat`, `listDir` and `readFile` for lookups and never directly writes files, executes project code or sends source code to external services. Files over 2 million characters are outside the analysis limit. See [development notes](docs/development.md) for lookup bounds and how to reproduce the integration test.
+
+Tested with OpenChamber Web 2.11.1 in Chromium on Linux. OpenChamber for VS Code does not load file editor extensions.
+
+[MIT license](LICENSE) · [Third-party notices](NOTICE)

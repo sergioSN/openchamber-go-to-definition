@@ -1,39 +1,45 @@
-# Servidores de lenguaje opcionales
+# Optional language servers
 
-[Guía de uso](../README.md) · [English](README.en.md#optional-language-servers) · [Pruebas reproducibles](development.md)
+<a name="servidores-de-lenguaje-opcionales"></a>
 
-La instalación por Git y el [ZIP estándar](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition.zip) funcionan por sí solos. Empieza por ahí para seguir importaciones y métodos con un tipo visible en el código.
+[Español](lsp.es.md) · [User guide](../README.md) · [Build and test](development.md)
 
-Un servidor de lenguaje puede ayudar cuando el tipo depende de otra función. Por ejemplo, si `const cart = load()` recibe un objeto y llamas a `cart.checkout()`, el servidor de TypeScript puede seguir la función `load` y localizar la clase que declara `checkout`. La variante opcional consulta al servidor mediante el protocolo LSP y usa el análisis de la extensión cuando la consulta falla o no encuentra la definición.
+Start with the Git installation or the [standard ZIP](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition.zip). Both can follow imports and method calls when the source provides enough type information.
 
-## Configuración
+A language server can help when a type is inferred. For example, given `const cart = load()` followed by `cart.checkout()`, the TypeScript server can inspect the return type of `load` to find the class that declares `checkout`. The optional edition asks the server for a definition over the Language Server Protocol (LSP). It falls back to local analysis if the request fails or returns no usable result.
 
-1. Instala el servidor correspondiente en la máquina que ejecuta **OpenChamber**. Si usas OpenChamber desde el navegador en otro equipo, el ejecutable debe estar en el `PATH` del proceso de OpenChamber en el servidor.
-2. Descarga [`openchamber-go-to-definition-lsp.zip`](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition-lsp.zip). Si ya tienes la extensión estándar, guarda tus cambios y quítala antes de instalar esta variante. Ambas usan `go-to-definition`.
-3. En **Configuración → Extensiones → Añadir extensión**, selecciona el ZIP. Revisa los permisos de archivos y de ejecución del servicio. El servicio se incluye solo en este ZIP.
-4. Abre un archivo desde **Archivos → Vista previa** y pulsa **LSP**. Comprueba la carpeta que muestra la confirmación y pulsa **Activar LSP** si confías en el proyecto. El servidor de lenguaje se inicia al solicitar la primera definición.
-5. Pulsa una referencia o usa **F12**. Si la definición es única, el estado indica el nombre del servidor o **Análisis local**. Pulsa de nuevo **LSP** para dejar de usar servidores. La activación no se guarda entre editores.
+<a name="configuración"></a>
+
+## Setup
+
+1. Install the [server for your language](#server-commands) on the machine **running OpenChamber**. If your browser connects to a remote host, the executable must be on the `PATH` of the OpenChamber process there.
+2. Download [`openchamber-go-to-definition-lsp.zip`](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition-lsp.zip). If you have the standard edition, save your work and remove that edition first. Both use the ID `go-to-definition`.
+3. In **Settings → Extensions → Add extension**, choose the ZIP and review the file and service permissions. Only the LSP ZIP includes a service.
+4. Open a file in **Files → Preview** and click **LSP**. Check the project path and choose **Enable LSP** if you trust the project and server. The first lookup starts the language server.
+5. Click a reference or press **F12**. For a single match, the status shows the server name or **Local analysis**. Click **LSP** again to stop sending requests from this editor. Each editor starts with LSP off.
 
 ## Server commands
 
-The optional ZIP runs the following fixed commands over standard input and output on the OpenChamber host. Install only the language servers you need, outside the project. Each server has its own license and runtime requirements.
+The extension uses fixed commands over standard input and output on the OpenChamber host. Install only the servers you need, outside the project. Each has its own license and runtime requirements.
 
-| Lenguaje | Comando del host | Alcance de las pruebas |
+| Language | Host command | Tested coverage |
 | --- | --- | --- |
-| JavaScript, TypeScript, JSX y TSX | `typescript-language-server --stdio` | Servidor real con TypeScript, incluida la interfaz de OpenChamber Web |
-| Python | `pyright-langserver --stdio` | Servidor real a través del servicio local |
-| PHP | `intelephense --stdio` | Análisis local y recuperación cuando falta el servidor |
-| Vue | `vue-language-server --stdio` | Análisis local. Las versiones en modo híbrido pueden requerir integración adicional con TypeScript |
-| Java | `jdtls` | Análisis local |
-| C# | `csharp-ls` | Análisis local |
-| Go | `gopls` | Análisis local |
-| Rust | `rust-analyzer` | Análisis local |
+| JavaScript, TypeScript, JSX and TSX | `typescript-language-server --stdio` | Real TypeScript server, including the OpenChamber Web UI |
+| Python | `pyright-langserver --stdio` | Real server through the local service |
+| PHP | `intelephense --stdio` | Local analysis and fallback when the server is missing |
+| Vue | `vue-language-server --stdio` | Local analysis. Hybrid mode may require extra TypeScript integration |
+| Java | `jdtls` | Local analysis |
+| C# | `csharp-ls` | Local analysis |
+| Go | `gopls` | Local analysis |
+| Rust | `rust-analyzer` | Local analysis |
 
-En las filas que solo tienen pruebas de análisis local, el comando está configurado y su funcionamiento depende de la versión y los requisitos del servidor. OpenChamber debe poder iniciar el ejecutable directamente, sin un intérprete de comandos. En Windows se buscan ejecutables `.exe`. Los lanzadores `.cmd` de npm requieren un ejecutable compatible. Las pruebas se hicieron en Linux.
+Where coverage is limited to local analysis, the command is configured but compatibility depends on your server version and setup. OpenChamber must be able to start the executable directly without a shell. On Windows the service looks for `.exe` files. npm `.cmd` wrappers alone will not work. The integration tests ran on Linux.
 
-### Ejemplo para TypeScript y Python
+<a name="ejemplo-para-typescript-y-python"></a>
 
-En un equipo de desarrollo con Node y npm puedes instalar ambos servidores en una carpeta de herramientas de tu cuenta. Este ejemplo para Linux y macOS no modifica el proyecto abierto.
+### TypeScript and Python example
+
+On Linux or macOS with Node.js and npm, install both servers under your home directory. This leaves the open project untouched.
 
 ```sh
 tools="$HOME/.local/share/oc-language-servers"
@@ -43,14 +49,16 @@ command -v typescript-language-server
 command -v pyright-langserver
 ```
 
-Inicia OpenChamber en esa sesión. Si ya estaba en marcha, reinícialo con ese `PATH`. En una instalación como servicio, el entorno debe configurarse donde se inicia el proceso.
+Start or restart OpenChamber from this shell. If you run it as a service, set the same `PATH` in the service environment.
 
-## Permisos y privacidad
+<a name="permisos-y-privacidad"></a>
 
-**Usa esta variante solo con proyectos y servidores de confianza.** Un [servicio de OpenChamber](https://github.com/openchamber/openchamber/blob/main/packages/sdk/GUEST_SERVICES.md) se ejecuta con los permisos de la cuenta del host. La lista de ejecutables describe lo que arranca la extensión. Los servidores pueden leer otros archivos, indexar el proyecto, usar la red o lanzar herramientas de compilación según su configuración.
+## Permissions and privacy
 
-- El editor envía al servicio local la raíz del proyecto, la ruta, el texto visible y la posición del cursor. Si navegas desde una vista de lectura y ambos archivos usan el mismo servidor, incluye el documento de origen para respetar los cambios sin guardar.
-- El servicio escucha en `127.0.0.1` y exige el token de OpenChamber. Comprueba las rutas reales de entrada y salida, descarta destinos ajenos al proyecto y no reenvía el token a los procesos de lenguaje. Se excluyen del `PATH` directorios del proyecto. Ninguna importación puede elegir el comando que arranca el servicio.
-- La extensión solicita `textDocument/definition` y rechaza solicitudes de edición del servidor. No instala servidores ni acepta comandos del proyecto. El servicio no guarda los documentos en disco.
-- Se mantienen hasta dos sesiones de lenguaje por servicio, separadas por proyecto y ejecutable. Una búsqueda que tarda más de 14 segundos cede el paso al análisis local. Los procesos de lenguaje se cierran tras 60 segundos de inactividad. Desactivar LSP impide nuevas consultas desde ese editor.
-- Para regresar a la versión estándar, guarda tus cambios, quita la extensión con LSP e instala la [versión por Git o ZIP](../README.md#instalar).
+**Use this edition only with projects and servers you trust.** An [OpenChamber service](https://github.com/openchamber/openchamber/blob/main/packages/sdk/GUEST_SERVICES.md) runs with the host account's permissions. The command list describes what the extension starts. Language servers can read other files, index a project, access the network or run build tools depending on their configuration.
+
+- The editor sends the project root, file path, visible text and cursor position to the local service. When you follow a link from a read-only view and both files use the same server, the request also includes the original document so that unsaved edits count.
+- The service listens on `127.0.0.1` and requires the OpenChamber token. It checks the real paths of inputs and results, discards destinations outside the project and keeps the token out of language server processes. It excludes project directories from `PATH`. Imports cannot select an executable.
+- The extension requests `textDocument/definition` and refuses server requests to edit files. It does not install servers or accept project commands. The service keeps documents in memory.
+- A service maintains up to two sessions, keyed by project and executable. After 14 seconds a lookup falls back to local analysis. Language servers shut down after 60 seconds of inactivity. Disabling LSP stops further requests from that editor.
+- To switch back, save your work, remove the LSP edition and [install the standard edition from Git or ZIP](../README.md#install).
