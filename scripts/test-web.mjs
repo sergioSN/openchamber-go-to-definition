@@ -43,6 +43,34 @@ const home = await mkdtemp(resolve(process.env.OPENCHAMBER_TEST_ROOT || tmpdir()
 const shop = home + '/shop'
 await cp('examples/shop', shop, { recursive: true })
 await cp('examples/languages', shop + '/samples', { recursive: true })
+// Direct SDK reads should work even if dependencies are hidden in the tree.
+await writeFile(shop + '/.gitignore', '/vendor/\n')
+await mkdir(shop + '/vendor/composer', { recursive: true })
+await mkdir(shop + '/vendor/example/console/Input', { recursive: true })
+await writeFile(
+  shop + '/vendor/composer/autoload_psr4.php',
+  String.raw`<?php
+return array(
+    'Example\\Console\\' => array($vendorDir . '/example/console'),
+);
+`,
+)
+await writeFile(
+  shop + '/vendor/example/console/Input/InputInterface.php',
+  String.raw`<?php
+namespace Example\Console\Input;
+interface InputInterface {
+    public function getOption(string $name);
+}`,
+)
+await writeFile(
+  shop + '/vendor/example/console/Command.php',
+  String.raw`<?php
+namespace Example\Console;
+class Command {
+    public function addOption(string $name) {}
+}`,
+)
 if (lsp) {
   await writeFile(shop + '/tsconfig.json', '{"compilerOptions":{"module":"commonjs","target":"ES2020"}}')
   await writeFile(
@@ -395,6 +423,46 @@ async function run() {
   await frame.locator('.cm-search').waitFor()
   await page.keyboard.press('Escape')
   await frame.locator('.cm-search').waitFor({ state: 'detached' })
+  await frame.locator('.cm-content').focus()
+  await page.keyboard.press('Control+a')
+  await page.keyboard.insertText(String.raw`<?php
+use Example\Console\Input\InputInterface;
+use Example\Console\Input\MissingInput;
+use Example\Console\Command;
+class ExportCommand extends Command {
+    function configure() { $this->addOption('dry-run'); }
+    function run(InputInterface $input) { $input->getOption('dry-run'); }
+    function missing(MissingInput $input) {}
+}`)
+  await ready()
+  for (const [label, file, line] of [
+    ['InputInterface', 'Input/InputInterface.php', 3],
+    ['getOption', 'Input/InputInterface.php', 4],
+    ['addOption', 'Command.php', 4],
+  ]) {
+    await symbol(label).click()
+    await expectFile('vendor/example/console/' + file, label, line)
+    await frame.locator('#back').click()
+    await expectFile('Checkout.php')
+    await ready()
+  }
+  const missingServer = lsp && process.env.TEST_MISSING_LSP === '1'
+  if (missingServer) {
+    await frame.locator('#lsp').click()
+    if (await frame.locator('#trust[open]').isVisible()) await frame.locator('#accept').click()
+    await frame.locator('#lsp[aria-pressed="true"]').waitFor()
+  }
+  await symbol('MissingInput').click()
+  await frame
+    .locator('#status[data-kind=error]')
+    .filter({ hasText: 'vendor/example/console/Input/MissingInput.php' })
+    .waitFor()
+  console.log('Verified Composer interface, typed method, inherited method and missing dependency path')
+  if (missingServer) {
+    assert.match(await frame.locator('#status').innerText(), /LSP/)
+    await frame.locator('#lsp').click()
+    await frame.locator('#lsp[aria-pressed="false"]').waitFor()
+  }
   await frame.locator('.cm-content').focus()
   await page.keyboard.press('Control+a')
   await page.keyboard.insertText(String.raw`<?php

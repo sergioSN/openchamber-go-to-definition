@@ -289,6 +289,7 @@ function openFile(file: Extract<FileEditorDocument, { encoding: 'text' }>) {
         signal: controller.signal,
       }
       let results: Destination[] = []
+      let missingDependency = ''
       let provider = ''
       let unavailable = false
       if (useServer) {
@@ -302,7 +303,12 @@ function openFile(file: Extract<FileEditorDocument, { encoding: 'text' }>) {
         if (controller.signal.aborted) return
       }
       if (!results.length && link) {
-        results = await resolveDefinition(link.target, context)
+        results = await resolveDefinition(link.target, {
+          ...context,
+          missingDependency: (path) => {
+            missingDependency = path
+          },
+        })
         if (useServer) provider = t.fallback
       }
       if (controller.signal.aborted) return
@@ -312,6 +318,9 @@ function openFile(file: Extract<FileEditorDocument, { encoding: 'text' }>) {
       } else if (results.length) {
         message(t.choose)
         choose(results)
+      } else if (missingDependency) {
+        const hint = `${t.dependency} ${missingDependency}`
+        message(unavailable ? `${hint} · ${t.unavailable}` : hint, 'error')
       } else if (unavailable) message(t.unavailable, 'error')
       else if (link) message(`${t.missing} “${current.content.slice(link.from, link.to)}”.`, 'error')
       else message(t.noSymbol, 'error')
