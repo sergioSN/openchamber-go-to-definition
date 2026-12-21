@@ -38,7 +38,7 @@ El último comando genera dos distribuciones. Puedes instalar un ZIP o su carpet
 | `dist/openchamber-go-to-definition.zip` | `dist/extension/` | `files` |
 | `dist/openchamber-go-to-definition-lsp.zip` | `dist/lsp/` | `files` y `service` para los ejecutables de [`src/lsp/protocol.ts`](../src/lsp/protocol.ts) |
 
-La compilación también genera `dist/SHA256SUMS`. Para verificar los ZIP publicados, descarga ambos junto al archivo [`SHA256SUMS`](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/SHA256SUMS) de la misma versión y ejecuta `sha256sum -c SHA256SUMS` desde esa carpeta en Linux. Si compilas desde `main`, los resultados pueden diferir de la última versión publicada. Los instaladores se distribuyen en la rama [`downloads`](https://github.com/sergioSN/openchamber-go-to-definition/tree/downloads). Los enlaces de esta versión apuntan al commit de los paquetes para que las descargas sigan siendo reproducibles.
+La compilación también genera `dist/SHA256SUMS`. Para verificar los ZIP publicados, descarga ambos junto al archivo [`SHA256SUMS`](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/015163e0dd547ee570132ae14f99912cc8721178/v1.1.1/SHA256SUMS) de la misma versión y ejecuta `sha256sum -c SHA256SUMS` desde esa carpeta en Linux. Si compilas desde `main`, los resultados pueden diferir de la última versión publicada. Los instaladores se distribuyen en la rama [`downloads`](https://github.com/sergioSN/openchamber-go-to-definition/tree/downloads). Los enlaces de esta versión apuntan al commit de los paquetes para que las descargas sigan siendo reproducibles.
 
 | Comando | Qué comprueba o genera |
 | --- | --- |
