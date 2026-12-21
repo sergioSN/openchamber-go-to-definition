@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Go to Definition</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <button id="back" disabled>
+        <svg viewBox="0 0 20 20"><path d="M9 4 3 10l6 6M4 10h13" /></svg>
+      </button>
+      <button id="forward" disabled>
+        <svg viewBox="0 0 20 20"><path d="m11 4 6 6-6 6M16 10H3" /></svg>
+      </button>
+      <button id="origin" hidden>
+        <svg viewBox="0 0 20 20"><path d="M4 4v12m12-11-6 5 6 5M10 10h7" /></svg>
+      </button>
+      <span id="title">Go to Definition</span>
+      <button id="path" dir="rtl" hidden><bdi></bdi></button>
+      <button id="search">
+        <svg viewBox="0 0 20 20">
+          <circle cx="8.5" cy="8.5" r="5.6" />
+          <path d="m13 13 4 4" />
+        </svg>
+      </button>
+      <button id="wrap" aria-pressed="false">
+        <svg viewBox="0 0 20 20"><path d="M3 5h14M3 10h11a2.5 2.5 0 0 1 0 5h-3m2-2-2 2 2 2M3 15h4" /></svg>
+      </button>
+      <button id="direct" aria-pressed="true">
+        <svg viewBox="0 0 20 20">
+          <path d="m8 8 3 9 2-4 4-2ZM8 2v2M2 8h2m-.3-4.3 1.5 1.5M13 3l-2 2M3 13l2-2" />
+        </svg>
+      </button>
+      <button id="go" disabled>
+        <svg viewBox="0 0 20 20">
+          <circle cx="5" cy="15" r="2" />
+          <path d="M5 13V9a3 3 0 0 1 3-3h8m-4-4 4 4-4 4" />
+        </svg>
+      </button>
+    </header>
+    <main id="editor"></main>
+    <section id="choices" hidden>
+      <div>
+        <strong></strong
+        ><button id="close">
+          <svg viewBox="0 0 20 20"><path d="m5 5 10 10M5 15 15 5" /></svg>
+        </button>
+      </div>
+      <ul></ul>
+    </section>
+    <footer>
+      <span id="readonly" hidden></span>
+      <span id="status" role="status"></span>
+      <span id="position"></span>
+    </footer>
+    <script src="main.js"></script>
+  </body>
+</html>

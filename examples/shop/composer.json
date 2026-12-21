@@ -1,0 +1,10 @@
+{
+  "name": "example/shop",
+  "description": "Small PHP project for trying Go to Definition in OpenChamber",
+  "type": "project",
+  "require": { "php": ">=8.1" },
+  "autoload": {
+    "psr-4": { "Shop\\": "src/" },
+    "files": ["src/Support/money.php"]
+  }
+}

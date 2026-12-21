@@ -1,0 +1,67 @@
+{
+  "name": "openchamber-go-to-definition",
+  "version": "1.0.0",
+  "description": "Follow PHP imports, function calls and methods from Files in OpenChamber.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "author": "sergioSN",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sergioSN/openchamber-go-to-definition.git"
+  },
+  "engines": {
+    "node": ">=24.14.0"
+  },
+  "openchamber": {
+    "apiVersion": 1,
+    "engines": {
+      "openchamber": ">=2.11.0"
+    },
+    "id": "go-to-definition",
+    "name": "Go to Definition",
+    "icon": "code-s-slash",
+    "contributes": {
+      "fileEditors": [
+        {
+          "id": "php-navigation",
+          "title": "Go to Definition",
+          "match": [
+            "*.php"
+          ],
+          "entry": "editor/index.html"
+        }
+      ],
+      "capabilities": [
+        "files"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "tsc --noEmit && node scripts/check.mjs",
+    "test": "npm run build && npm run check && node --test --test-isolation=none tests/*.test.ts",
+    "bundle": "npm test && node scripts/bundle.mjs",
+    "test:web": "npm run bundle && node scripts/test-web.mjs",
+    "format": "prettier --write src scripts tests editor package.json tsconfig.json",
+    "lint": "prettier --check src scripts tests editor package.json tsconfig.json"
+  },
+  "devDependencies": {
+    "@codemirror/autocomplete": "6.20.4",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-php": "6.0.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/search": "6.7.3",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.3",
+    "@lezer/highlight": "1.2.5",
+    "@openchamber/sdk": "2.11.1",
+    "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4",
+    "php-parser": "3.7.0",
+    "playwright-core": "1.66.1",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2"
+  }
+}
