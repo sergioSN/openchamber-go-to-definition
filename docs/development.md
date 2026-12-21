@@ -2,6 +2,25 @@
 
 [Guía de uso](../README.md) · [English guide](README.en.md) · [Ejemplos](../examples) · [LSP opcional](lsp.md)
 
+## Desarrollo con Codex y OpenCode
+
+El proyecto usa [ai-de-harness](https://github.com/sergioSN/opencode-harness) para desarrollar y revisar cambios. El complemento funciona sin instalar el arnés. [`.harness-lock.json`](../.harness-lock.json) fija el repositorio y el commit completo. [`AGENTS.md`](../AGENTS.md) enlaza la guía de arranque de esa revisión y recoge las reglas del editor.
+
+Prepara el perfil según la guía de arranque. Usa `HARNESS_CHECKOUT` para indicar la ruta a una copia revisada del arnés, con sus objetos Git y en el commit fijado. Desde la raíz de la extensión, comprueba el perfil de Codex antes de editar.
+
+```sh
+python3 "$HARNESS_CHECKOUT/scripts/install-codex.py" --project "$PWD" --verify
+python3 "$HARNESS_CHECKOUT/scripts/harness.py" doctor --project "$PWD" --require node --require npm
+```
+
+Para comprobar un perfil de OpenCode, usa el siguiente comando.
+
+```sh
+python3 "$HARNESS_CHECKOUT/scripts/harness.py" doctor --project "$PWD" --client opencode --require node --require npm
+```
+
+Si trabajas con un perfil aislado, añade `--home "$PERFIL"` a cada comando. `PERFIL` apunta a la carpeta que contiene `.codex/` y `.agents/` o `.config/opencode/`. Estas comprobaciones leen el perfil en disco. Revisa también qué agentes y guías reconoce la sesión y lee las reglas indicadas en el arranque.
+
 ## Compilar
 
 Usa Node.js 24.14 o posterior y npm. Desde la raíz de la copia de trabajo, ejecuta los siguientes comandos.
