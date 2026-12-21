@@ -121,6 +121,9 @@ function hit(view: EditorView, event: MouseEvent, actions: Actions) {
 export const wrapping = new Compartment()
 export const phrases = new Compartment()
 
+// A new phrase dictionary makes CodeMirror rebuild the view and drop the
+// scroll effect dispatched with a jump. Keep both dictionaries stable.
+const english = {}
 const spanish = {
   Find: 'Buscar',
   Replace: 'Reemplazar',
@@ -138,7 +141,7 @@ const spanish = {
   'Fold line': 'Plegar línea',
   'Unfold line': 'Desplegar línea',
 }
-export const translation = (es: boolean) => EditorState.phrases.of(es ? spanish : {})
+export const translation = (es: boolean) => EditorState.phrases.of(es ? spanish : english)
 export const wrapLines = (wrap: boolean) => (wrap ? EditorView.lineWrapping : [])
 
 function mode(path: string) {
