@@ -17,6 +17,9 @@ const lsp = process.env.TEST_LSP === '1'
 const archive =
   process.env.EXTENSION_SOURCE || resolve('dist/openchamber-go-to-definition' + (lsp ? '-lsp' : '') + '.zip')
 const screenshots = process.env.SCREENSHOTS === '1'
+const english = process.env.TEST_LOCALE === 'en'
+const imageDir = english ? 'docs/images/en' : 'docs/images'
+const lineLabel = (line) => new RegExp((english ? 'Ln ' : 'Lín. ') + line + ',')
 const network = /^https:\/\//.test(archive)
   ? Object.fromEntries(
       Object.entries(process.env).filter(([key]) =>
@@ -112,7 +115,7 @@ async function run() {
     args: ['--disable-features=MacAppCodeSignClone', '--disable-dev-shm-usage'],
   })
   page = await browser.newPage({
-    locale: 'es-ES',
+    locale: english ? 'en-US' : 'es-ES',
     viewport: { width: 1760, height: 790 },
     deviceScaleFactor: screenshots ? 2 : 1,
   })
@@ -127,28 +130,32 @@ async function run() {
   const button = (name) => page.getByRole('button', { name, exact: typeof name === 'string' }).first()
   const click = async (name) => button(name).click()
   await page.goto(url)
-  await button('Configuración').waitFor()
-  await click('Elegir proyecto')
-  await page.getByRole('option', { name: /Añadir proyecto/ }).click()
-  await click('Añadir')
+  await button(english ? 'Settings' : 'Configuración').waitFor()
+  await click(english ? 'Choose project' : 'Elegir proyecto')
+  await page.getByRole('option', { name: english ? /Add project/ : /Añadir proyecto/ }).click()
+  await click(english ? 'Add' : 'Añadir')
   await button('shop').waitFor()
   console.log('Opened a disposable copy of examples/shop')
-  await click('Configuración')
-  await click('Izquierda')
-  const auto = button(/^Guardado automático de archivos/)
+  await click(english ? 'Settings' : 'Configuración')
+  await click(english ? 'Left' : 'Izquierda')
+  const auto = button(english ? /^Auto-save files/ : /^Guardado automático de archivos/)
   if ((await auto.getAttribute('aria-pressed')) === 'true') await auto.click()
-  await click('Extensiones')
-  await click(/^Añadir extensión Carpeta/)
-  await page.getByRole('textbox', { name: 'Carpeta, ZIP o URL' }).fill(archive)
-  await click(/^Añadir extensión desde/)
+  await click(english ? 'Extensions' : 'Extensiones')
+  await click(english ? /^Add extension Folder/ : /^Añadir extensión Carpeta/)
+  await page
+    .getByRole('textbox', { name: english ? 'Folder, ZIP, or URL' : 'Carpeta, ZIP o URL' })
+    .fill(archive)
+  await click(english ? /^Add extension from/ : /^Añadir extensión desde/)
   // Resolving a Git URL and preparing the permission prompt can take longer
   // than the editor interactions in a fresh OpenChamber profile.
-  await button(/Permitir y (activar|habilitar)/i).click({ timeout: 90_000 })
-  await button(/^Activado Go to Definition/).waitFor({ timeout: 60_000 })
-  await click('Cerrar configuración')
+  await button(english ? /Allow and enable/i : /Permitir y (activar|habilitar)/i).click({ timeout: 90_000 })
+  await button(english ? /^Enabled Go to Definition/ : /^Activado Go to Definition/).waitFor({
+    timeout: 60_000,
+  })
+  await click(english ? 'Close settings' : 'Cerrar configuración')
   const installSource = /^https:\/\//.test(archive) ? 'Git' : archive.endsWith('.zip') ? 'a ZIP' : 'a folder'
   console.log('Installed the', lsp ? 'optional LSP' : 'standard', 'package from', installSource)
-  await click('Archivos')
+  await click(english ? 'Files' : 'Archivos')
   const editor = () =>
     page.frames().find((f) => f.url().includes('/guest-files/') && f.url().includes('/editor/index.html'))
   await click('samples')
@@ -196,7 +203,7 @@ async function run() {
         document.querySelector('.cm-definition')?.textContent === word,
       [destination, declaration],
     )
-    assert.match(await active.locator('#position').innerText(), new RegExp('Lín. ' + line + ','))
+    assert.match(await active.locator('#position').innerText(), lineLabel(line))
     assert.equal(await active.locator('.cm-content').getAttribute('contenteditable'), 'false')
     console.log(source, '→', destination, line)
     if (source === 'Receipt.vue') {
@@ -276,7 +283,7 @@ async function run() {
         (!token || document.querySelector('.cm-definition')?.textContent === token),
       [name, token],
     )
-    if (line) assert.match(await frame.locator('#position').innerText(), new RegExp('Lín. ' + line + ','))
+    if (line) assert.match(await frame.locator('#position').innerText(), lineLabel(line))
     assert.equal(await frame.locator('#readonly').isVisible(), name !== 'Checkout.php')
     console.log('Opened', name, token ?? '', line ?? '')
   }
@@ -286,23 +293,25 @@ async function run() {
     await page.locator('[data-sonner-toast]').first().waitFor({ state: 'hidden' })
     const panel = page
       .getByRole('complementary')
-      .filter({ has: button('Alternar árbol de archivos') })
+      .filter({ has: button(english ? 'Toggle file tree' : 'Alternar árbol de archivos') })
       .last()
     const box = await panel.boundingBox()
     assert(box && box.width > 300)
     if (name.startsWith('vue-')) box.height = Math.min(403, box.height)
-    await mkdir('docs/images', { recursive: true })
-    await page.screenshot({ path: 'docs/images/' + name + '.png', clip: box, animations: 'disabled' })
+    await mkdir(imageDir, { recursive: true })
+    await page.screenshot({ path: imageDir + '/' + name + '.png', clip: box, animations: 'disabled' })
   }
   await expectFile('Checkout.php')
-  await frame.getByText('Clic en un símbolo o F12', { exact: true }).waitFor()
+  await frame
+    .getByText(english ? 'Click a symbol or press F12' : 'Clic en un símbolo o F12', { exact: true })
+    .waitFor()
   if (lsp && process.env.TEST_MISSING_LSP === '1') {
     const before = serviceCalls
     await frame.locator('#lsp').click()
     await frame.locator('#accept').click()
     await frame.locator('#lsp[aria-pressed="true"]').waitFor()
     await symbol('total').click()
-    await frame.getByText('Análisis local', { exact: true }).waitFor()
+    await frame.getByText(english ? 'Local analysis' : 'Análisis local', { exact: true }).waitFor()
     assert.ok(serviceCalls > before)
     await expectFile('Pricing.php', 'total', 13)
     await frame.locator('#lsp').click()
@@ -318,7 +327,7 @@ async function run() {
   await expectFile('Pricing.php', 'total', 13)
   await capture('definition')
   await frame.locator('#path').click()
-  await frame.getByText('Ruta copiada', { exact: true }).waitFor()
+  await frame.getByText(english ? 'Path copied' : 'Ruta copiada', { exact: true }).waitFor()
   await symbol('apply').click()
   await expectFile('Discount.php', 'apply', 9)
   await frame.locator('#back').click()
@@ -409,11 +418,11 @@ function notify(Email|Sms $service) { $service->send(); }`)
     'the declaration to scroll into view',
   )
   assert.equal(await frame.locator('.cm-content').getAttribute('contenteditable'), 'false')
-  await click('Vista previa')
+  await click(english ? 'Preview' : 'Vista previa')
   await page.locator('.cm-content').filter({ hasText: 'function notify' }).first().waitFor()
   assert.equal(await readFile(source, 'utf8'), original)
   console.log('Verified search, wrap, multiple matches, long-distance scrolling and handoff to source')
-  await click('Vista previa')
+  await click(english ? 'Preview' : 'Vista previa')
   await until(() => editor() && editor() !== frame, 'a new extension frame')
   const reopened = editor()
   await reopened.locator('#editor[aria-busy="false"]').waitFor()
