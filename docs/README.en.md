@@ -1,67 +1,11 @@
 # Go to Definition for OpenChamber
 
-[Español](../README.md) · [Download ZIP](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition.zip) · [Examples](../examples) · [Build and test](development.md)
+The [English guide](../README.md) is now the main README. [Español](../README.es.md)
 
-Click `total` in `$this->pricing->total($items)` to highlight the declaration of `Pricing::total()` in its PHP file. Follow another call and use **Alt + ←** to get back to the same position, with your edits and undo history intact.
-
-| Call in `Checkout.php` | Declaration in `Pricing.php` |
-| --- | --- |
-| ![Hovering over total on line 18](images/call.png) | ![The declaration on line 13 is highlighted](images/definition.png) |
-
-## Install
-
-1. Open **Settings → Extensions → Add extension** in OpenChamber 2.11.0 or later.
-2. Paste the Git URL below or choose the [standard ZIP](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition.zip).
-3. Choose **Add** and allow access to project files. Use the folder setting to limit the extension to selected projects.
-4. Open a supported file from **Files**. Select the eye icon for **Preview** if the built-in source editor is showing. Look for the **Go to Definition** toolbar. Settings may list the extension as having no panel.
-
-```text
-https://github.com/sergioSN/openchamber-go-to-definition.git
-```
-
-The repository includes the compiled editor. The standard edition works without a development toolchain, AI model or language server. It follows the host theme and has English and Spanish labels.
-
-## Coverage
-
-| Language | File extensions | Examples of local navigation |
-| --- | --- | --- |
-| PHP | `.php` | `use`, `use function`, aliases, typed properties, constructor injection, traits, inheritance and Composer |
-| JavaScript and TypeScript | `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`, `.cts` | ESM imports and re-exports, CommonJS, objects, classes, local `tsconfig` and `jsconfig` paths |
-| React | `.jsx`, `.tsx` | Imported components and handlers in JSX expressions |
-| Vue | `.vue` | Components, template expressions, event handlers and `script setup` imports |
-| Python | `.py`, `.pyi` | Absolute and relative imports, package initializers, aliases and methods |
-| Java | `.java` | Packages, static imports, methods and typed fields |
-| C# | `.cs` | Namespaces, `using`, aliases, `using static` and methods |
-| Go | `.go` | Project packages from `go.mod`, functions and receiver methods |
-| Rust | `.rs` | `use`, `mod`, aliases, `crate`, `super` and `impl` methods |
-
-Static analysis cannot always infer runtime types, magic methods, dynamic names or external dependencies. When the editor finds multiple declarations it offers a choice of locations.
-
-## Try it
-
-- **PHP.** Open [`examples/shop`](../examples/shop) as a project. Click `total` on [line 18 of `Checkout.php`](../examples/shop/src/Controller/Checkout.php#L18) to go to [`Pricing.php` line 13](../examples/shop/src/Service/Pricing.php#L13). Follow `Discount::apply` to [`Discount.php` line 9](../examples/shop/src/Support/Discount.php#L9). Return to the original file and click `formatPrice`. Its `use function` alias leads to [`money.php` line 7](../examples/shop/src/Support/money.php#L7).
-- **Vue → TypeScript → JavaScript.** Open [`examples/languages`](../examples/languages). Click `calculate` in the template of [`Receipt.vue`](../examples/languages/calls/Receipt.vue#L6), then `subtotal` in [`price.ts`](../examples/languages/pricing/price.ts#L4). You will land in [`amount.js`](../examples/languages/pricing/amount.js#L1).
-
-| Vue template | TypeScript function |
-| --- | --- |
-| ![Hovering over calculate in Vue](images/vue-call.png) | ![The definition in price.ts](images/vue-definition.png) |
-
-## Editing and shortcuts
-
-Use **Ctrl/Cmd + click** or **F12** at the cursor. Switch off the pointer button to reserve ordinary clicks for editing. Your click and wrapping preferences are saved on this device when supported. Use the toolbar arrows or **Alt + ← / →** to go back and forward. The arrow with a vertical bar returns to the original file. **Esc** cancels a lookup or dismisses a list of matches. **Ctrl/Cmd + F** searches the visible file.
-
-**Only the file opened from the tree is editable.** OpenChamber owns its tab, manual save, autosave and line endings. If you save while viewing a definition, OpenChamber gets the original buffer. Other files appear in full as read-only views. Click the path in the extension toolbar to copy it and use Files to open it for editing. The [file editor API](https://github.com/openchamber/openchamber/blob/main/packages/sdk/API.md#file-editors) in SDK 2.11.1 cannot intercept clicks in the native source editor or open a native tab at a path and line.
-
-## Optional language servers
-
-For additional type inference, install the [LSP ZIP](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition-lsp.zip). Both editions have the same ID. Install only one at a time.
-
-The LSP package needs the service permission and a language server on the machine running OpenChamber. The **LSP** button starts off in every editor. Enable it only for projects and servers you trust. Language servers run with your user permissions and may execute project tools. The extension falls back to local analysis when the server is unavailable or has no result. See the [list of commands and configuration guide](lsp.md#server-commands). Only the TypeScript and Python servers have been verified end to end with real language processes.
-
-## Permissions and limits
-
-The `files` permission combines project read and write access. The standard edition uses `stat`, `listDir` and `readFile` for lookups and never directly writes files, executes project code or sends source code to external services. Files over 2 million characters are outside the analysis limit. See [development notes](development.md) for lookup bounds and how to reproduce the integration test.
-
-Tested with OpenChamber Web 2.11.1 in Chromium on Linux. OpenChamber for VS Code does not load file editor extensions.
-
-[MIT license](../LICENSE) · [Third-party notices](../NOTICE)
+- <a name="install"></a>[Install the extension](../README.md#install)
+- <a name="coverage"></a>[Supported languages](../README.md#coverage)
+- <a name="try-it"></a>[Try the examples](../README.md#try-it)
+- <a name="editing-and-shortcuts"></a>[Editing and shortcuts](../README.md#editing-and-shortcuts)
+- <a name="optional-language-servers"></a>[Optional language servers](lsp.md)
+- <a name="permissions-and-limits"></a>[Permissions and limits](../README.md#permissions-and-limits)
+- [Build and test](development.md)
