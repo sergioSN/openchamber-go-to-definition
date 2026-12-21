@@ -2,14 +2,14 @@
 
 [Guía de uso](../README.md) · [English](README.en.md#optional-language-servers) · [Pruebas reproducibles](development.md)
 
-La instalación por Git y el [ZIP estándar](https://github.com/sergioSN/openchamber-go-to-definition/releases/latest/download/openchamber-go-to-definition.zip) funcionan por sí solos. Empieza por ahí para seguir importaciones y métodos con un tipo visible en el código.
+La instalación por Git y el [ZIP estándar](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition.zip) funcionan por sí solos. Empieza por ahí para seguir importaciones y métodos con un tipo visible en el código.
 
 Un servidor de lenguaje puede ayudar cuando el tipo depende de otra función. Por ejemplo, si `const cart = load()` recibe un objeto y llamas a `cart.checkout()`, el servidor de TypeScript puede seguir la función `load` y localizar la clase que declara `checkout`. La variante opcional consulta al servidor mediante el protocolo LSP y usa el análisis de la extensión cuando la consulta falla o no encuentra la definición.
 
 ## Configuración
 
 1. Instala el servidor correspondiente en la máquina que ejecuta **OpenChamber**. Si usas OpenChamber desde el navegador en otro equipo, el ejecutable debe estar en el `PATH` del proceso de OpenChamber en el servidor.
-2. Descarga [`openchamber-go-to-definition-lsp.zip`](https://github.com/sergioSN/openchamber-go-to-definition/releases/latest/download/openchamber-go-to-definition-lsp.zip). Si ya tienes la extensión estándar, guarda tus cambios y quítala antes de instalar esta variante. Ambas usan `go-to-definition`.
+2. Descarga [`openchamber-go-to-definition-lsp.zip`](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition-lsp.zip). Si ya tienes la extensión estándar, guarda tus cambios y quítala antes de instalar esta variante. Ambas usan `go-to-definition`.
 3. En **Configuración → Extensiones → Añadir extensión**, selecciona el ZIP. Revisa los permisos de archivos y de ejecución del servicio. El servicio se incluye solo en este ZIP.
 4. Abre un archivo desde **Archivos → Vista previa** y pulsa **LSP**. Comprueba la carpeta que muestra la confirmación y pulsa **Activar LSP** si confías en el proyecto. El servidor de lenguaje se inicia al solicitar la primera definición.
 5. Pulsa una referencia o usa **F12**. Si la definición es única, el estado indica el nombre del servidor o **Análisis local**. Pulsa de nuevo **LSP** para dejar de usar servidores. La activación no se guarda entre editores.

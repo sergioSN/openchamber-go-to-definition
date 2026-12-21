@@ -1,6 +1,6 @@
 # Go to Definition for OpenChamber
 
-[Español](../README.md) · [Download ZIP](https://github.com/sergioSN/openchamber-go-to-definition/releases/latest/download/openchamber-go-to-definition.zip) · [Examples](../examples) · [Build and test](development.md)
+[Español](../README.md) · [Download ZIP](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition.zip) · [Examples](../examples) · [Build and test](development.md)
 
 Click `total` in `$this->pricing->total($items)` to highlight the declaration of `Pricing::total()` in its PHP file. Follow another call and use **Alt + ←** to get back to the same position, with your edits and undo history intact.
 
@@ -11,7 +11,7 @@ Click `total` in `$this->pricing->total($items)` to highlight the declaration of
 ## Install
 
 1. Open **Settings → Extensions → Add extension** in OpenChamber 2.11.0 or later.
-2. Paste the Git URL below or choose the [standard ZIP](https://github.com/sergioSN/openchamber-go-to-definition/releases/latest/download/openchamber-go-to-definition.zip).
+2. Paste the Git URL below or choose the [standard ZIP](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition.zip).
 3. Choose **Add** and allow access to project files. Use the folder setting to limit the extension to selected projects.
 4. Open a supported file from **Files**. Select the eye icon for **Preview** if the built-in source editor is showing. Look for the **Go to Definition** toolbar. Settings may list the extension as having no panel.
 
@@ -54,7 +54,7 @@ Use **Ctrl/Cmd + click** or **F12** at the cursor. Switch off the pointer button
 
 ## Optional language servers
 
-For additional type inference, install the [LSP ZIP](https://github.com/sergioSN/openchamber-go-to-definition/releases/latest/download/openchamber-go-to-definition-lsp.zip). Both editions have the same ID. Install only one at a time.
+For additional type inference, install the [LSP ZIP](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition-lsp.zip). Both editions have the same ID. Install only one at a time.
 
 The LSP package needs the service permission and a language server on the machine running OpenChamber. The **LSP** button starts off in every editor. Enable it only for projects and servers you trust. Language servers run with your user permissions and may execute project tools. The extension falls back to local analysis when the server is unavailable or has no result. See the [list of commands and configuration guide](lsp.md#server-commands). Only the TypeScript and Python servers have been verified end to end with real language processes.
 

@@ -1,6 +1,6 @@
 # Go to Definition para OpenChamber
 
-[English](docs/README.en.md) · [Descargar ZIP](https://github.com/sergioSN/openchamber-go-to-definition/releases/latest/download/openchamber-go-to-definition.zip) · [Ejemplos](examples) · [Desarrollo y pruebas](docs/development.md)
+[English](docs/README.en.md) · [Descargar ZIP](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition.zip) · [Ejemplos](examples) · [Desarrollo y pruebas](docs/development.md)
 
 Haz clic en `total` dentro de `$this->pricing->total($items)` para ver dónde se declara el método. El editor sigue el `use`, abre `Pricing.php` y resalta la línea exacta. Puedes seguir otras llamadas y volver con **Alt + ←** sin perder tu posición ni los cambios sin guardar.
 
@@ -11,7 +11,7 @@ Haz clic en `total` dentro de `$this->pricing->total($items)` para ver dónde se
 ## Instalar
 
 1. En OpenChamber **2.11.0 o posterior**, abre **Configuración → Extensiones → Añadir extensión**.
-2. Pega la dirección de Git de abajo o elige **Examinar archivo ZIP** y selecciona [el paquete estándar](https://github.com/sergioSN/openchamber-go-to-definition/releases/latest/download/openchamber-go-to-definition.zip).
+2. Pega la dirección de Git de abajo o elige **Examinar archivo ZIP** y selecciona [el paquete estándar](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition.zip).
 3. Añade la extensión y autoriza el acceso a los archivos. Puedes limitarlo a un proyecto en el diálogo de instalación.
 4. Abre un archivo compatible desde **Archivos**. Si ves el editor nativo, pulsa el icono del ojo **Vista previa**. Busca la barra **Go to Definition** encima del código. En la configuración puede figurar como **Sin panel** porque se abre en el propio archivo.
 
@@ -64,7 +64,7 @@ No hay cobertura universal. Una llamada dinámica, una dependencia externa, un m
 
 ## Variante opcional con LSP
 
-Si trabajas con tipos inferidos o llamadas que el análisis local no identifica, puedes usar el [ZIP con LSP](https://github.com/sergioSN/openchamber-go-to-definition/releases/latest/download/openchamber-go-to-definition-lsp.zip). Las dos versiones tienen el mismo identificador. Instala solo una.
+Si trabajas con tipos inferidos o llamadas que el análisis local no identifica, puedes usar el [ZIP con LSP](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition-lsp.zip). Las dos versiones tienen el mismo identificador. Instala solo una.
 
 Esta variante pide permiso para ejecutar un servicio en el equipo de OpenChamber. Requiere el servidor del lenguaje instalado allí. El botón **LSP** empieza desactivado en cada editor. Actívalo solo si confías en el proyecto y en el servidor, que se ejecuta con tus permisos. Si no obtiene una definición, la extensión intenta el análisis local. [Servidores compatibles, permisos y configuración](docs/lsp.md).
 
