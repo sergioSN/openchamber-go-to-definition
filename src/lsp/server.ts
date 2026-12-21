@@ -3,7 +3,7 @@ import { once } from 'node:events'
 import { accessSync, constants, realpathSync, statSync } from 'node:fs'
 import { basename, delimiter, isAbsolute, join, relative, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { createMessageConnection, type MessageConnection } from 'vscode-jsonrpc/node.js'
+import { createMessageConnection, type MessageConnection } from 'vscode-jsonrpc/node'
 import { commands, type Response } from './protocol.ts'
 import { locationsFor, type Document } from './paths.ts'
 
