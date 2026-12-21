@@ -13,8 +13,17 @@ import { chromium } from 'playwright-core'
 
 const binary = process.env.OPENCHAMBER_BIN || resolve('dist/host/node_modules/.bin/openchamber')
 assert(existsSync(binary), 'Install @openchamber/web under dist/host or set OPENCHAMBER_BIN.')
-const archive = resolve('dist/openchamber-go-to-definition.zip')
+const lsp = process.env.TEST_LSP === '1'
+const archive =
+  process.env.EXTENSION_SOURCE || resolve('dist/openchamber-go-to-definition' + (lsp ? '-lsp' : '') + '.zip')
 const screenshots = process.env.SCREENSHOTS === '1'
+const network = /^https:\/\//.test(archive)
+  ? Object.fromEntries(
+      Object.entries(process.env).filter(([key]) =>
+        /^(https?_proxy|no_proxy|ssl_cert_file|node_extra_ca_certs)$/i.test(key),
+      ),
+    )
+  : {}
 
 const address = '127.0.0.1'
 const listener = createServer()
@@ -30,6 +39,18 @@ const url = `http://${address}:${port}`
 const home = await mkdtemp(resolve(process.env.OPENCHAMBER_TEST_ROOT || tmpdir(), 'openchamber-test-'))
 const shop = home + '/shop'
 await cp('examples/shop', shop, { recursive: true })
+await cp('examples/languages', shop + '/samples', { recursive: true })
+if (lsp) {
+  await writeFile(shop + '/tsconfig.json', '{"compilerOptions":{"module":"commonjs","target":"ES2020"}}')
+  await writeFile(
+    shop + '/src/Controller/Receipt.ts',
+    "import { load } from '../Service/Cart'\nconst cart = load()\ncart.checkout()\n",
+  )
+  await writeFile(
+    shop + '/src/Service/Cart.ts',
+    'export class Cart {\n  checkout() { return 100 }\n}\nexport function load(){return new Cart()}',
+  )
+}
 for (const name of ['Email', 'Sms']) {
   const padding = name === 'Email' ? '// ...\n'.repeat(250) : ''
   await writeFile(
@@ -40,6 +61,7 @@ for (const name of ['Email', 'Sms']) {
 const server = spawn(binary, ['serve', '--foreground', '--host', address, '--port', String(port)], {
   cwd: shop,
   env: {
+    ...network,
     PATH: process.env.PATH,
     HOME: home,
     LANG: 'C.UTF-8',
@@ -61,6 +83,7 @@ server.stderr.on('data', (chunk) => {
 const stopped = once(server, 'exit')
 const guestErrors = []
 const operations = new Set()
+let serviceCalls = 0
 
 async function until(assertion, label, timeout = 10_000) {
   const end = Date.now() + timeout
@@ -96,6 +119,7 @@ async function run() {
   page.setDefaultTimeout(25_000)
   page.on('pageerror', (err) => guestErrors.push(err.message))
   page.on('response', (resp) => {
+    if (new URL(resp.url()).pathname.includes('/api/guests/go-to-definition/service/')) serviceCalls++
     if (!new URL(resp.url()).pathname.endsWith('/api/guests/go-to-definition/files')) return
     if (!resp.ok()) guestErrors.push('Host file request failed with ' + resp.status())
     operations.add(resp.request().postDataJSON().op)
@@ -120,15 +144,126 @@ async function run() {
   await click(/Permitir y (activar|habilitar)/i)
   await button(/^Activado Go to Definition/).waitFor()
   await click('Cerrar configuración')
-  console.log('Installed the ZIP with the files permission')
+  console.log(lsp ? 'Installed the optional LSP package' : 'Installed the standard package')
   await click('Archivos')
-  await click('src')
-  await click('Controller')
-  await click('Checkout.php')
   const editor = () =>
     page.frames().find((f) => f.url().includes('/guest-files/') && f.url().includes('/editor/index.html'))
-  await until(editor, 'the extension frame', 20_000)
+  await click('samples')
+  await click('calls')
+  for (const [source, word, destination, declaration, line] of [
+    ['summary.js', 'cost', 'amount.js', 'subtotal', 1],
+    ['receipt.ts', 'total', 'price.ts', 'calculate', 3],
+    ['Cart.jsx', 'Price', 'Price.jsx', 'Price', 1],
+    ['Cart.tsx', 'PriceTag', 'PriceTag.tsx', 'PriceTag', 1],
+    ['Receipt.vue', 'calculate', 'price.ts', 'calculate', 3],
+    ['receipt.py', 'total', 'price.py', 'calculate', 1],
+    ['Receipt.java', 'total', 'Pricing.java', 'total', 4],
+    ['Receipt.cs', 'Total', 'Pricing.cs', 'Total', 5],
+    ['receipt.go', 'Total', 'price.go', 'Total', 3],
+    ['main.rs', 'total', 'price.rs', 'calculate', 1],
+  ]) {
+    await click(source)
+    await until(
+      async () => {
+        const current = editor()
+        if (!current) return false
+        return current
+          .locator('#path')
+          .textContent({ timeout: 500 })
+          .then(
+            (t) => t.trim().endsWith(source),
+            () => false,
+          )
+      },
+      'the editor for ' + source,
+      20000,
+    )
+    const active = editor()
+    await active.locator('#editor[aria-busy="false"]').waitFor()
+    assert.equal(await active.locator('#lsp').isVisible(), lsp)
+    assert.equal(await active.locator('#lsp').getAttribute('aria-pressed'), 'false')
+    const token = active.locator('.cm-content').getByText(word, { exact: true }).last()
+    await token.hover()
+    await active.locator('.cm-link').waitFor({ timeout: 4000 })
+    if (source === 'Receipt.vue') await capture('vue-call')
+    await token.click()
+    await active.waitForFunction(
+      ([path, word]) =>
+        document.querySelector('#path')?.textContent.trim().endsWith(path) &&
+        document.querySelector('.cm-definition')?.textContent === word,
+      [destination, declaration],
+    )
+    assert.match(await active.locator('#position').innerText(), new RegExp('Lín. ' + line + ','))
+    assert.equal(await active.locator('.cm-content').getAttribute('contenteditable'), 'false')
+    console.log(source, '→', destination, line)
+    if (source === 'Receipt.vue') {
+      await capture('vue-definition')
+      await active.locator('.cm-content').getByText('subtotal', { exact: true }).last().click()
+      await active
+        .locator('.cm-definition')
+        .getByText('subtotal', { exact: true })
+        .or(active.locator('.cm-definition', { hasText: 'subtotal' }))
+        .first()
+        .waitFor()
+      assert.match(await active.locator('#path').textContent(), /amount\.js$/)
+    }
+    await active.locator('#origin').click()
+    assert.equal(await active.locator('.cm-content').getAttribute('contenteditable'), 'true')
+  }
+  await click('samples')
+  await click('src')
+  await click('Controller')
+  assert.equal(serviceCalls, 0)
+  if (lsp) {
+    await click('Receipt.ts')
+    await until(
+      async () =>
+        editor()
+          ?.locator('#path')
+          .textContent({ timeout: 500 })
+          .then(
+            (t) => t.trim().endsWith('Receipt.ts'),
+            () => false,
+          ),
+      'the LSP test editor',
+    )
+    const active = editor()
+    await active.locator('#editor[aria-busy="false"]').waitFor()
+    await active.locator('#lsp').click()
+    await active.locator('#reject').click()
+    await active.locator('#trust').waitFor({ state: 'hidden' })
+    assert.equal(await active.locator('#lsp').getAttribute('aria-pressed'), 'false')
+    await active.locator('#lsp').click()
+    await page.keyboard.press('Escape')
+    await active.locator('#trust').waitFor({ state: 'hidden' })
+    assert.equal(await active.locator('#lsp').getAttribute('aria-pressed'), 'false')
+    assert.equal(serviceCalls, 0)
+    await active.locator('#lsp').click()
+    await active.locator('#accept').click()
+    await active.locator('#lsp[aria-pressed="true"]').waitFor()
+    await active.locator('.cm-content').getByText('checkout', { exact: true }).click()
+    await active.getByText('LSP · typescript-language-server', { exact: true }).waitFor()
+    assert.match(await active.locator('#path').textContent(), /Cart\.ts$/)
+    assert.equal(await active.locator('.cm-definition').textContent(), 'checkout')
+    assert.ok(serviceCalls > 0)
+    console.log('Verified opt-in, server lookup and exact selection via OpenChamber service proxy')
+    await active.locator('#back').click()
+  }
+  await click('Checkout.php')
+  await until(
+    async () =>
+      editor()
+        ?.locator('#path')
+        .textContent({ timeout: 500 })
+        .then(
+          (t) => t.trim().endsWith('Checkout.php'),
+          () => false,
+        ),
+    'the extension frame',
+    20_000,
+  )
   const frame = editor()
+  assert.equal(await frame.locator('#lsp').getAttribute('aria-pressed'), 'false')
   const ready = () => frame.locator('#editor[aria-busy="false"]').waitFor()
   const symbol = (name) => frame.locator('.cm-content').getByText(name, { exact: true }).last()
   async function expectFile(name, token, line) {
@@ -152,11 +287,27 @@ async function run() {
       .last()
     const box = await panel.boundingBox()
     assert(box && box.width > 300)
+    if (name.startsWith('vue-')) box.height = Math.min(403, box.height)
     await mkdir('docs/images', { recursive: true })
     await page.screenshot({ path: 'docs/images/' + name + '.png', clip: box, animations: 'disabled' })
   }
   await expectFile('Checkout.php')
   await frame.getByText('Clic en un símbolo o F12', { exact: true }).waitFor()
+  if (lsp && process.env.TEST_MISSING_LSP === '1') {
+    const before = serviceCalls
+    await frame.locator('#lsp').click()
+    await frame.locator('#accept').click()
+    await frame.locator('#lsp[aria-pressed="true"]').waitFor()
+    await symbol('total').click()
+    await frame.getByText('Análisis local', { exact: true }).waitFor()
+    assert.ok(serviceCalls > before)
+    await expectFile('Pricing.php', 'total', 13)
+    await frame.locator('#lsp').click()
+    await frame.locator('#lsp[aria-pressed="false"]').waitFor()
+    await frame.locator('#back').click()
+    await expectFile('Checkout.php')
+    console.log('Verified local fallback for a missing server')
+  }
   await symbol('total').hover()
   await frame.locator('.cm-link').waitFor()
   await capture('call')
@@ -268,6 +419,7 @@ function notify(Email|Sms $service) { $service->send(); }`)
   await reopened.locator('.cm-content').getByText('notify', { exact: true }).waitFor()
   console.log('Verified handoff back to the extension and device preferences')
   assert.deepEqual(guestErrors, [])
+  if (!lsp) assert.equal(serviceCalls, 0)
   assert(operations.has('read') && !operations.has('write'))
 }
 
@@ -275,6 +427,19 @@ try {
   await run()
 } catch (err) {
   if (page) await page.screenshot({ path: 'dist/web-failure.png' }).catch(() => {})
+  const active = page?.frames().find((f) => f.url().includes('/guest-files/'))
+  if (active)
+    console.error({
+      serviceCalls,
+      state: await active
+        .evaluate(() =>
+          ['#path', '#status', '#position', '#trust[open]', '#lsp[aria-pressed="true"]'].map((selector) => [
+            selector,
+            document.querySelector(selector)?.textContent?.trim(),
+          ]),
+        )
+        .catch(() => null),
+    })
   console.error(guestErrors, diagnostics)
   throw err
 } finally {

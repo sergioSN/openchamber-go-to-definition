@@ -8,6 +8,7 @@ import { Draft } from './draft.ts'
 import { projectReader } from './files.ts'
 import { editorState, mark, phrases, translation, wrapping, wrapLines } from './editor.ts'
 import { labels } from './labels.ts'
+import { serverDefinitions } from './lsp/client.ts'
 import { LookupLimit, resolveDefinition } from './resolve.ts'
 import { linkAt, normalizeLines, type Destination, type Source, type Span } from './symbols.ts'
 
@@ -17,6 +18,10 @@ const button = (id: string) => element(id) as HTMLButtonElement
 const choices = element('choices')
 const status = element('status')
 const pathLabel = element('path').querySelector('bdi')!
+const trust = element('trust') as HTMLDialogElement
+const hasService = document.documentElement.hasAttribute('data-lsp')
+button('lsp').hidden = !hasService
+let serviceBytes = false
 let es = false
 let t = labels(es)
 let directory: string | null = null
@@ -83,10 +88,12 @@ function openFile(file: Extract<FileEditorDocument, { encoding: 'text' }>) {
   let scheduled: number | undefined
   let dismiss: number | undefined
   let active = true
+  let useServer = false
   let root = directory
   let path = projectFile(file.path, root)
   const actions: Parameters<typeof editorState>[4] = {
     direct: () => direct,
+    lsp: () => useServer,
     links: () => (preview ?? original)?.index.links ?? [],
     jump: (pos) => void jump(pos),
     updated(state, changed) {
@@ -105,7 +112,7 @@ function openFile(file: Extract<FileEditorDocument, { encoding: 'text' }>) {
     },
   }
 
-  let originalState = editorState(normalizeLines(file.content), file.readOnly, wrap, es, actions)
+  let originalState = editorState(normalizeLines(file.content), file.readOnly, wrap, es, actions, file.name)
   const draft = new Draft(originalState.doc)
   const view = new EditorView({ state: originalState, parent: element('editor') })
 
@@ -126,10 +133,12 @@ function openFile(file: Extract<FileEditorDocument, { encoding: 'text' }>) {
     const pos = state.selection.main.head
     const line = state.doc.lineAt(pos)
     element('position').textContent = `${t.line} ${line.number}, ${t.column} ${pos - line.from + 1}`
-    button('go').disabled = !linkAt(actions.links(), pos)
+    button('go').disabled = !linkAt(actions.links(), pos) && !(useServer && state.wordAt(pos))
   }
 
   function toolbar() {
+    button('lsp').disabled = !root || !path || root !== directory
+    button('lsp').setAttribute('aria-pressed', String(useServer))
     button('back').disabled = !back.length
     button('forward').disabled = !forward.length
     button('origin').hidden = !preview
@@ -158,7 +167,7 @@ function openFile(file: Extract<FileEditorDocument, { encoding: 'text' }>) {
     element('editor').setAttribute('aria-busy', 'true')
     if (!request) message(t.parsing, 'busy')
     indexPending = analyzer
-      .analyze(content)
+      .analyze(content, path ?? file.name)
       .then((index) => {
         if (!active || doc !== draft.doc) return
         original = { path: path ?? file.name, content, index }
@@ -202,7 +211,9 @@ function openFile(file: Extract<FileEditorDocument, { encoding: 'text' }>) {
   function show(place: Place, reveal: boolean) {
     cancel()
     preview = place.preview
-    const state = preview ? editorState(preview.content, true, wrap, es, actions) : originalState
+    const state = preview
+      ? editorState(preview.content, true, wrap, es, actions, preview.path)
+      : originalState
     const bounded = (pos: number) => Math.min(pos, state.doc.length)
     const head = bounded(place.head)
     highlight = place.highlight && place.highlight.to <= state.doc.length ? place.highlight : null
@@ -267,21 +278,43 @@ function openFile(file: Extract<FileEditorDocument, { encoding: 'text' }>) {
       if (!source || controller.signal.aborted) return
       const current = preview ?? source
       const link = linkAt(current.index.links, pos)
-      if (!link) return message(t.noSymbol, 'error')
-      const results = await resolveDefinition(link.target, {
+      if (!link && !useServer) return message(t.noSymbol, 'error')
+      const context = {
         current,
         original: source,
+        position: pos,
         read,
         list,
         analyze: analyzer.analyze,
         signal: controller.signal,
-      })
+      }
+      let results: Destination[] = []
+      let provider = ''
+      let unavailable = false
+      if (useServer) {
+        try {
+          const response = await serverDefinitions({ ...context, root, host, bytes: serviceBytes })
+          results = response.matches
+          if (results.length) provider = 'LSP · ' + response.server
+        } catch {
+          unavailable = true
+        }
+        if (controller.signal.aborted) return
+      }
+      if (!results.length && link) {
+        results = await resolveDefinition(link.target, context)
+        if (useServer) provider = t.fallback
+      }
       if (controller.signal.aborted) return
-      if (results.length === 1) follow(results[0]!)
-      else if (results.length) {
+      if (results.length === 1) {
+        follow(results[0]!)
+        if (provider) message(provider, 'copied')
+      } else if (results.length) {
         message(t.choose)
         choose(results)
-      } else message(`${t.missing} “${current.content.slice(link.from, link.to)}”.`, 'error')
+      } else if (unavailable) message(t.unavailable, 'error')
+      else if (link) message(`${t.missing} “${current.content.slice(link.from, link.to)}”.`, 'error')
+      else message(t.noSymbol, 'error')
     } catch (error) {
       if (!controller.signal.aborted) message(describe(error), 'error')
     } finally {
@@ -330,6 +363,28 @@ function openFile(file: Extract<FileEditorDocument, { encoding: 'text' }>) {
   button('search').onclick = () => {
     openSearchPanel(view)
   }
+  button('lsp').onclick = () => {
+    if (!hasService || !root || root !== directory) return
+    cancel()
+    if (useServer) {
+      useServer = false
+      toolbar()
+      view.focus()
+      return
+    }
+    trust.returnValue = 'cancel'
+    element('trust-root').textContent = root
+    trust.showModal()
+  }
+  // The host's sandbox blocks form submissions, including method="dialog".
+  button('reject').onclick = () => trust.close('cancel')
+  button('accept').onclick = () => trust.close('enable')
+  trust.onclose = () => {
+    if (!active) return
+    useServer = !!(hasService && trust.returnValue === 'enable' && root && root === directory)
+    toolbar()
+    view.focus()
+  }
   button('go').onclick = () => void jump()
   button('close').onclick = () => {
     cancel()
@@ -337,6 +392,7 @@ function openFile(file: Extract<FileEditorDocument, { encoding: 'text' }>) {
   }
 
   function keyboard(e: KeyboardEvent) {
+    if (trust.open) return
     if (e.key === 'F12') void jump()
     else if (e.altKey && e.key === 'ArrowLeft') move(back, forward)
     else if (e.altKey && e.key === 'ArrowRight') move(forward, back)
@@ -367,6 +423,8 @@ function openFile(file: Extract<FileEditorDocument, { encoding: 'text' }>) {
         if (original && path) original.path = path
       }
       if (next !== root) {
+        useServer = false
+        if (trust.open) trust.close('cancel')
         cancel()
         back.length = forward.length = 0
         if (preview) show({ anchor: 0, head: 0, top: 0, left: 0, highlight: null }, false)
@@ -376,6 +434,8 @@ function openFile(file: Extract<FileEditorDocument, { encoding: 'text' }>) {
     },
     dispose() {
       active = false
+      trust.onclose = null
+      if (trust.open) trust.close('cancel')
       cancel()
       clearTimeout(scheduled)
       clearTimeout(dismiss)
@@ -391,6 +451,7 @@ host.onReady((ctx) => {
   es = /^es\b/i.test(ctx.locale)
   t = labels(es)
   deviceStorage = ctx.features?.deviceStorage === true
+  serviceBytes = ctx.features?.serviceBytes === true
   void loadPreferences()
   document.documentElement.lang = es ? 'es' : 'en'
   for (const id of [
@@ -400,6 +461,7 @@ host.onReady((ctx) => {
     'go',
     'path',
     'direct',
+    'lsp',
     'wrap',
     'close',
     'search',
@@ -409,6 +471,10 @@ host.onReady((ctx) => {
     button(id).querySelector('svg')?.setAttribute('aria-hidden', 'true')
   }
   element('readonly').textContent = t.readonly
+  element('trust-title').textContent = t.trust
+  element('trust-text').textContent = t.warning
+  button('accept').textContent = t.enable
+  button('reject').textContent = t.reject
   choices.querySelector('strong')!.textContent = t.choose
   session?.refresh()
 })

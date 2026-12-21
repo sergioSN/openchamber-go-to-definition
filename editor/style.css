@@ -285,3 +285,51 @@ footer {
     font-size: 14px;
   }
 }
+#lsp {
+  font-size: 11px;
+  font-weight: 650;
+}
+#trust {
+  max-width: min(390px, calc(100% - 24px));
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  background: var(--oc-elevated, var(--bg));
+  color: var(--fg);
+  font-size: 13px;
+  line-height: 1.5;
+}
+#trust::backdrop {
+  background: #12121644;
+}
+#trust strong {
+  font-size: 14px;
+}
+#trust code {
+  display: block;
+  padding: 8px;
+  font: 12px var(--mono);
+  background: var(--tint);
+  overflow-wrap: anywhere;
+  border-radius: 6px;
+}
+#trust .trust-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+#trust button {
+  height: auto;
+  padding: 6px 12px;
+}
+#trust #accept {
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 600;
+}
+@media (max-width: 380px) {
+  html[data-lsp] #wrap {
+    display: none;
+  }
+}

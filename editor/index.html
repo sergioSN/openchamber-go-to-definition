@@ -19,6 +19,7 @@
       </button>
       <span id="title">Go to Definition</span>
       <button id="path" dir="rtl" hidden><bdi></bdi></button>
+      <button id="lsp" aria-pressed="false" hidden>LSP</button>
       <button id="search">
         <svg viewBox="0 0 20 20">
           <circle cx="8.5" cy="8.5" r="5.6" />
@@ -41,6 +42,15 @@
       </button>
     </header>
     <main id="editor"></main>
+    <dialog id="trust" aria-labelledby="trust-title" aria-describedby="trust-text">
+      <strong id="trust-title"></strong>
+      <p id="trust-text"></p>
+      <code id="trust-root"></code>
+      <div class="trust-actions">
+        <button type="button" id="reject" autofocus></button>
+        <button type="button" id="accept"></button>
+      </div>
+    </dialog>
     <section id="choices" hidden>
       <div>
         <strong></strong

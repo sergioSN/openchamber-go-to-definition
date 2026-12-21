@@ -7,7 +7,22 @@ export type Target =
   | { kind: MemberKind; name: string; receivers: Target[] }
 
 export type Span = { from: number; to: number }
-export type Link = Span & { target: Target }
+// A module reference keeps the spelling inside the defining module. The
+// local alias is only used to bind the reference at the call site.
+export type SymbolRef = {
+  kind: 'symbol'
+  name: string
+  module?: string
+  owner?: string
+}
+export type ModuleInfo = {
+  namespace?: string
+  imports: Map<string, SymbolRef>
+  exports: Map<string, SymbolRef>
+  stars: string[]
+  statics: string[]
+}
+export type Link = Span & { target: Target | SymbolRef }
 export type Definition = Span & {
   kind: GlobalKind | MemberKind
   name: string
@@ -15,11 +30,12 @@ export type Definition = Span & {
   parents?: string[]
   traits?: string[]
   types?: string[]
+  scope?: Span
 }
-export type Index = { definitions: Definition[]; links: Link[] }
+export type Index = { definitions: Definition[]; links: Link[]; module?: ModuleInfo }
 export type Source = { path: string; content: string; index: Index }
 export type Destination = { file: Source; definition: Definition }
-export type Analyze = (content: string) => Promise<Index>
+export type Analyze = (content: string, path: string) => Promise<Index>
 export type ReadFile = (path: string, signal?: AbortSignal) => Promise<string | null>
 export type ListFiles = (path: string, signal?: AbortSignal) => Promise<string[]>
 

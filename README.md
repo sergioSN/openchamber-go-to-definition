@@ -1,67 +1,78 @@
 # Go to Definition para OpenChamber
 
-[English](docs/README.en.md) · [Proyecto de ejemplo](examples/shop) · [Desarrollo y pruebas](docs/development.md)
+[English](docs/README.en.md) · [Descargar ZIP](https://github.com/sergioSN/openchamber-go-to-definition/releases/latest/download/openchamber-go-to-definition.zip) · [Ejemplos](examples) · [Desarrollo y pruebas](docs/development.md)
 
-Haz clic en `total` dentro de `$this->pricing->total($items)` y llegarás a la declaración de `Pricing::total()` en su archivo PHP. Sigue otra llamada o vuelve a la línea en la que estabas, con tus cambios y el historial de deshacer intactos.
+Haz clic en `total` dentro de `$this->pricing->total($items)` para ver dónde se declara el método. El editor sigue el `use`, abre `Pricing.php` y resalta la línea exacta. Puedes seguir otras llamadas y volver con **Alt + ←** sin perder tu posición ni los cambios sin guardar.
 
 | Llamada en `Checkout.php` | Definición en `Pricing.php` |
 | --- | --- |
-| ![El puntero subraya total en la línea 18 de Checkout.php](docs/images/call.png) | ![Línea 13 de Pricing.php con la declaración de total resaltada](docs/images/definition.png) |
+| ![El editor subraya total en la línea 18 de Checkout.php](docs/images/call.png) | ![Declaración de total resaltada en la línea 13 de Pricing.php](docs/images/definition.png) |
 
 ## Instalar
 
-1. En OpenChamber 2.11.0 o posterior, abre **Configuración → Extensiones → Añadir extensión**.
-2. Pega la URL de Git de abajo o selecciona **Examinar archivo ZIP** y elige `openchamber-go-to-definition.zip`.
-3. Pulsa **Añadir** y autoriza el acceso a los archivos del proyecto. Si prefieres limitarlo a un proyecto, selecciona su carpeta en el diálogo de instalación.
-4. Abre un `.php` desde **Archivos**. Si ves el editor nativo, activa **Vista previa** con el icono del ojo. La extensión aparece en el propio archivo y puede figurar como **Sin panel** en la configuración.
+1. En OpenChamber **2.11.0 o posterior**, abre **Configuración → Extensiones → Añadir extensión**.
+2. Pega la dirección de Git de abajo o elige **Examinar archivo ZIP** y selecciona [el paquete estándar](https://github.com/sergioSN/openchamber-go-to-definition/releases/latest/download/openchamber-go-to-definition.zip).
+3. Añade la extensión y autoriza el acceso a los archivos. Puedes limitarlo a un proyecto en el diálogo de instalación.
+4. Abre un archivo compatible desde **Archivos**. Si ves el editor nativo, pulsa el icono del ojo **Vista previa**. Busca la barra **Go to Definition** encima del código. En la configuración puede figurar como **Sin panel** porque se abre en el propio archivo.
 
 ```text
 https://github.com/sergioSN/openchamber-go-to-definition.git
 ```
 
-El repositorio incluye el JavaScript compilado. Para usar la extensión no necesitas instalar PHP, Composer, Node ni un servidor de lenguaje. La interfaz se adapta al tema de OpenChamber y está disponible en español e inglés.
+El repositorio y el ZIP estándar incluyen el editor compilado. No necesitas instalar herramientas de desarrollo, un modelo de IA ni servidores de lenguaje. La interfaz sigue el tema de OpenChamber y está disponible en español e inglés.
 
-## Probar el salto
+## Lenguajes y ejemplos
 
-Abre [`examples/shop`](examples/shop) como proyecto y entra en [`src/Controller/Checkout.php`](examples/shop/src/Controller/Checkout.php).
+El análisis local sigue referencias del proyecto a partir de las importaciones, los tipos visibles y la estructura de sus archivos. Pulsa el nombre de un lenguaje para abrir un ejemplo.
 
-- Haz clic en `total` en la línea 18. El tipo de la propiedad inyectada lleva a [`Pricing.php`, línea 13](examples/shop/src/Service/Pricing.php#L13).
-- Desde allí, pulsa `apply` para ver [`Discount.php`, línea 9](examples/shop/src/Support/Discount.php#L9).
-- Vuelve al archivo original y pulsa `formatPrice`. El `use function … as formatPrice` lleva a [`money.php`, línea 7](examples/shop/src/Support/money.php#L7).
+| Lenguaje | Archivos | Qué puedes seguir |
+| --- | --- | --- |
+| [PHP](examples/shop/src/Controller/Checkout.php#L18) | `.php` | `use`, `use function`, alias, clases, propiedades tipadas, métodos, traits, herencia y Composer |
+| [JavaScript](examples/languages/calls/summary.js#L3) y [TypeScript](examples/languages/calls/receipt.ts#L4) | `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`, `.cts` | Importaciones, reexportaciones, CommonJS, objetos, clases y alias de `tsconfig` o `jsconfig` |
+| React con [JSX](examples/languages/calls/Cart.jsx#L4) o [TSX](examples/languages/calls/Cart.tsx#L4) | `.jsx`, `.tsx` | Componentes importados y funciones en expresiones JSX |
+| [Vue](examples/languages/calls/Receipt.vue#L6) | `.vue` | Componentes, llamadas y eventos en plantillas, importaciones de `script setup` |
+| [Python](examples/languages/calls/receipt.py#L5) | `.py`, `.pyi` | Importaciones absolutas y relativas, alias, paquetes, clases y métodos |
+| [Java](examples/languages/calls/Receipt.java#L7) | `.java` | Paquetes, importaciones estáticas, métodos y campos tipados |
+| [C#](examples/languages/calls/Receipt.cs#L7) | `.cs` | Espacios de nombres, `using`, alias, `using static` y métodos |
+| [Go](examples/languages/calls/receipt.go#L6) | `.go` | Paquetes locales según `go.mod`, funciones y métodos con receptor |
+| [Rust](examples/languages/calls/main.rs#L5) | `.rs` | `use`, `mod`, alias, `crate`, `super` e implementaciones `impl` |
+
+No hay cobertura universal. Una llamada dinámica, una dependencia externa, un método mágico o un tipo que solo se conoce en ejecución pueden quedar sin resolver. Si hay varias definiciones candidatas, puedes elegir por archivo y línea.
+
+## Prueba dos recorridos
+
+- **PHP.** Abre [`examples/shop`](examples/shop) como proyecto. En [`Checkout.php`](examples/shop/src/Controller/Checkout.php#L18), pulsa `total` para ir a [`Pricing.php`, línea 13](examples/shop/src/Service/Pricing.php#L13). Pulsa `apply` para seguir hasta [`Discount.php`, línea 9](examples/shop/src/Support/Discount.php#L9). Vuelve al origen y prueba `formatPrice`. El alias de `use function` lleva a [`money.php`](examples/shop/src/Support/money.php#L7).
+- **Vue → TypeScript → JavaScript.** Abre [`examples/languages`](examples/languages). Pulsa `calculate` en la plantilla de [`Receipt.vue`](examples/languages/calls/Receipt.vue#L6) y luego `subtotal` en [`price.ts`](examples/languages/pricing/price.ts#L4). Llegarás a [`amount.js`](examples/languages/pricing/amount.js#L1).
+
+| Llamada desde una plantilla Vue | Definición en TypeScript |
+| --- | --- |
+| ![Llamada a calculate en la plantilla Vue](docs/images/vue-call.png) | ![Función calculate declarada en price.ts](docs/images/vue-definition.png) |
+
+## Controles y guardado
 
 | Acción | Cómo hacerlo |
 | --- | --- |
-| Ir a la definición | Clic en el símbolo, **Ctrl + clic** o **⌘ + clic** |
-| Colocar el cursor sin saltar | Desactiva el botón del puntero en la barra del editor |
-| Ir con el teclado | **F12** o el botón de la flecha curva con el cursor en el símbolo |
+| Ir a la definición | Clic en el símbolo, **Ctrl / ⌘ + clic** o **F12** |
+| Reservar los clics normales para editar | Desactiva el botón del puntero en la barra del editor |
 | Atrás y adelante | Flechas de la barra o **Alt + ← / →** |
-| Volver directamente al archivo original | Botón de la flecha con barra vertical |
-| Buscar en el archivo visible | Lupa de la extensión o **Ctrl / ⌘ + F** |
+| Volver directamente al archivo original | Flecha con barra vertical |
+| Copiar la ruta del destino | Clic en la ruta de la barra de la extensión |
+| Buscar en el archivo visible | Lupa o **Ctrl / ⌘ + F** |
 | Cancelar la búsqueda de una definición | **Esc** |
 
-El botón de ajuste de líneas permite leer código largo en un panel estrecho. Si el host lo permite, el clic directo y el ajuste de líneas se recuerdan en el dispositivo.
+**Solo es editable el archivo que abriste desde el árbol.** Los demás archivos se muestran completos en modo de lectura dentro de la misma vista. Para editar el destino, ábrelo desde **Archivos**. Si guardas mientras consultas una definición, OpenChamber guarda el documento original. El [SDK 2.11.1](https://github.com/openchamber/openchamber/blob/main/packages/sdk/API.md#file-editors) permite añadir un editor en Vista previa. No ofrece una API para interceptar clics en el editor nativo ni para abrir otra pestaña nativa en una línea concreta.
 
-## Edición y guardado
+## Variante opcional con LSP
 
-La extensión registra un editor de archivos PHP mediante [`contributes.fileEditors`](https://github.com/openchamber/openchamber/blob/main/packages/sdk/API.md#file-editors). En el SDK 2.11.1 no hay un método para interceptar clics en el editor nativo ni para abrir una pestaña nativa en una línea concreta.
+Si trabajas con tipos inferidos o llamadas que el análisis local no identifica, puedes usar el [ZIP con LSP](https://github.com/sergioSN/openchamber-go-to-definition/releases/latest/download/openchamber-go-to-definition-lsp.zip). Las dos versiones tienen el mismo identificador. Instala solo una.
 
-**El archivo que abriste desde Archivos es el único editable.** OpenChamber conserva su pestaña y gestiona el guardado, el autoguardado y los finales de línea. Los saltos a otros archivos muestran su contenido completo en modo de solo lectura dentro del editor. La ruta de la extensión indica qué archivo estás viendo. Haz clic en esa ruta para copiarla y abre el archivo desde el árbol si quieres editarlo. Guardar mientras consultas una definición siempre conserva el contenido del archivo de origen.
+Esta variante pide permiso para ejecutar un servicio en el equipo de OpenChamber. Requiere el servidor del lenguaje instalado allí. El botón **LSP** empieza desactivado en cada editor. Actívalo solo si confías en el proyecto y en el servidor, que se ejecuta con tus permisos. Si no obtiene una definición, la extensión intenta el análisis local. [Servidores compatibles, permisos y configuración](docs/lsp.md).
 
-## Qué resuelve
+## Privacidad y límites
 
-- Importaciones `use`, `use function` y `use const`, alias, importaciones agrupadas y nombres cualificados.
-- Clases, interfaces, traits, enumeraciones, propiedades, constantes y métodos. También `self`, `static`, `parent` y métodos heredados.
-- Parámetros y propiedades tipadas, promoción de propiedades del constructor, asignaciones con `new`, acceso `?->` y cadenas con retornos tipados. También reconoce tipos en `catch` y algunas alternativas de `match`, `?:` y `??`. Si hay varios destinos, puedes elegir.
-- Mapeos PSR-4 de `autoload` y `autoload-dev`, `autoload.files`, entradas simples de `classmap` y dependencias con metadatos de Composer en `vendor/composer/installed.json`.
-
-El análisis es estático. Una llamada dinámica, un método mágico o una variable sin tipo conocido pueden quedar sin resolver. El plugin comprueba la declaración PHP antes de mostrarla. En proyectos sin Composer prueba ubicaciones habituales como `src/` y `app/`.
-
-## Permisos y límites
-
-OpenChamber agrupa lectura y escritura en el permiso `files`. La extensión solo invoca `stat`, `listDir` y `readFile` para buscar definiciones dentro del proyecto. Entrega al host el contenido del documento original cuando este le pide guardar. No ejecuta PHP, no llama a modelos ni envía el código a servicios externos.
-
-El análisis admite hasta 2 millones de caracteres por archivo. Para funciones o constantes importadas sin una ruta directa, se examinan hasta 24 archivos PHP en las carpetas correspondientes al espacio de nombres. El historial y los resultados se mantienen en memoria durante la sesión del editor. [Más detalles técnicos](docs/development.md).
-
-Probado con OpenChamber Web 2.11.1 y Chromium. La extensión de OpenChamber para VS Code no carga estos editores.
+- La versión estándar pide `files`, que agrupa lectura y escritura en OpenChamber. Para localizar definiciones solo consulta archivos y directorios del proyecto. El guardado del original lo gestiona OpenChamber.
+- El análisis estándar se ejecuta en el navegador. No ejecuta código del proyecto ni envía el contenido a servicios externos. Solo persisten en el dispositivo las preferencias de clic y ajuste de líneas cuando el host lo permite.
+- Se analizan hasta 2 millones de caracteres por archivo. Cada salto tiene límites de lectura y tiempo. [Detalles técnicos](docs/development.md).
+- Probado en OpenChamber Web 2.11.1 con Chromium en Linux. La extensión de OpenChamber para VS Code no carga estos editores.
 
 [Licencia MIT](LICENSE) · [Licencias de los componentes incluidos](NOTICE)

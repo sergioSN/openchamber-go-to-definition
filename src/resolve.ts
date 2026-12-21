@@ -1,10 +1,13 @@
-import { Composer } from './composer.ts'
+import { Composer, relativePath } from './composer.ts'
+import { languageFor } from './languages.ts'
+import { resolveSymbol } from './navigation/resolve.ts'
 import {
   keyFor,
   normalizeLines,
   type Analyze,
   type Destination,
   type GlobalKind,
+  type Link,
   type ListFiles,
   type ReadFile,
   type Source,
@@ -18,6 +21,7 @@ type Context = {
   list?: ListFiles
   analyze: Analyze
   signal?: AbortSignal
+  position?: number
 }
 
 const MAX_READS = 72
@@ -34,7 +38,7 @@ function unique(results: Destination[]): Destination[] {
  * Each jump has a bounded, short-lived cache. The open buffer always wins
  * over disk, including when a link leads back into an unsaved document.
  */
-export async function resolveDefinition(target: Target, context: Context): Promise<Destination[]> {
+export async function resolveDefinition(target: Link['target'], context: Context): Promise<Destination[]> {
   const { current, original, analyze, signal } = context
   const files = new Map<string, Source>([
     [current.path, current],
@@ -50,6 +54,7 @@ export async function resolveDefinition(target: Target, context: Context): Promi
 
   const read: ReadFile = async (path) => {
     signal?.throwIfAborted()
+    if (!path || relativePath(path) !== path) return null
     if (contents.has(path)) return contents.get(path) ?? null
     if (contents.size >= MAX_READS) throw new LookupLimit()
     const content = await context.read(path, signal)
@@ -59,15 +64,34 @@ export async function resolveDefinition(target: Target, context: Context): Promi
     contents.set(path, content)
     return content
   }
-  const composer = new Composer(read, current.path)
+  async function load(path: string) {
+    signal?.throwIfAborted()
+    if (!path || !languageFor(path) || relativePath(path) !== path) return
+    const known = files.get(path)
+    if (known) return known
+    const raw = await read(path)
+    if (!raw) return
+    const content = normalizeLines(raw)
+    const file = { path, content, index: await analyze(content, path) }
+    signal?.throwIfAborted()
+    files.set(path, file)
+    return file
+  }
   const list: ListFiles | undefined =
     context.list &&
     (async (path) => {
-      signal?.throwIfAborted()
+      check()
+      if (path !== '.' && relativePath(path) !== path) return []
       const entries = await context.list!(path, signal)
       signal?.throwIfAborted()
       return entries
     })
+
+  if (target.kind === 'symbol')
+    return unique(
+      await resolveSymbol(target, current, { load, read, list, check, position: context.position }),
+    )
+  const composer = new Composer(read, current.path)
 
   async function find(
     kind: GlobalKind,
@@ -86,12 +110,8 @@ export async function resolveDefinition(target: Target, context: Context): Promi
     }
     for await (const path of composer.candidates(kind, name, searchSiblings ? list : undefined)) {
       if (files.has(path)) continue
-      const raw = await read(path)
-      if (!raw) continue
-      const content = normalizeLines(raw)
-      const file = { path, content, index: await analyze(content) }
-      signal?.throwIfAborted()
-      files.set(path, file)
+      const file = await load(path)
+      if (!file) continue
       const found = matches(file)
       if (found) return found
     }
