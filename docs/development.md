@@ -19,6 +19,8 @@ El último comando genera dos distribuciones. Puedes instalar un ZIP o su carpet
 | `dist/openchamber-go-to-definition.zip` | `dist/extension/` | `files` |
 | `dist/openchamber-go-to-definition-lsp.zip` | `dist/lsp/` | `files` y `service` para los ejecutables de [`src/lsp/protocol.ts`](../src/lsp/protocol.ts) |
 
+La compilación también genera `dist/SHA256SUMS`. Para comparar los dos ZIP con los publicados, descarga el archivo `SHA256SUMS` de la misma versión en la carpeta de los ZIP y ejecuta `sha256sum -c SHA256SUMS` desde esa carpeta en Linux.
+
 | Comando | Qué comprueba o genera |
 | --- | --- |
 | `npm run build` | Empaqueta el editor, el analizador y el servicio opcional, prueba el worker compilado sin los globales de Node y genera los avisos de licencia. |

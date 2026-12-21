@@ -141,10 +141,13 @@ async function run() {
   await click(/^Añadir extensión Carpeta/)
   await page.getByRole('textbox', { name: 'Carpeta, ZIP o URL' }).fill(archive)
   await click(/^Añadir extensión desde/)
-  await click(/Permitir y (activar|habilitar)/i)
-  await button(/^Activado Go to Definition/).waitFor()
+  // Resolving a Git URL and preparing the permission prompt can take longer
+  // than the editor interactions in a fresh OpenChamber profile.
+  await button(/Permitir y (activar|habilitar)/i).click({ timeout: 90_000 })
+  await button(/^Activado Go to Definition/).waitFor({ timeout: 60_000 })
   await click('Cerrar configuración')
-  console.log(lsp ? 'Installed the optional LSP package' : 'Installed the standard package')
+  const installSource = /^https:\/\//.test(archive) ? 'Git' : archive.endsWith('.zip') ? 'a ZIP' : 'a folder'
+  console.log('Installed the', lsp ? 'optional LSP' : 'standard', 'package from', installSource)
   await click('Archivos')
   const editor = () =>
     page.frames().find((f) => f.url().includes('/guest-files/') && f.url().includes('/editor/index.html'))

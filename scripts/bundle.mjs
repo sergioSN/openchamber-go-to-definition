@@ -2,10 +2,13 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { zipSync, unzipSync } from 'fflate'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { basename } from 'node:path'
 import { commands } from '../src/lsp/protocol.ts'
 
 const files = ['package.json', 'LICENSE', 'NOTICE', 'editor/index.html', 'editor/style.css', 'editor/main.js']
 const entries = {}
+const checksums = []
 for (const path of files) entries[path] = await readFile(path)
 
 async function pack(root, output, files) {
@@ -14,9 +17,11 @@ async function pack(root, output, files) {
   const check = spawnSync(process.execPath, ['scripts/check.mjs', root], { stdio: 'inherit' })
   if (check.status !== 0) throw check.error ?? new Error('SDK rejected the ZIP layout')
   await writeFile(output, zipSync(files, { level: 9, mtime: new Date(2026, 0, 1) }))
-  const extracted = unzipSync(await readFile(output))
+  const zip = await readFile(output)
+  const extracted = unzipSync(zip)
   assert.deepEqual(Object.keys(extracted), Object.keys(files))
   for (const [path, contents] of Object.entries(files)) assert(contents.equals(extracted[path]))
+  checksums.push(createHash('sha256').update(zip).digest('hex') + '  ' + basename(output))
   console.log(output)
 }
 await pack('dist/extension', 'dist/openchamber-go-to-definition.zip', entries)
@@ -49,3 +54,4 @@ await pack('dist/lsp', 'dist/openchamber-go-to-definition-lsp.zip', {
   'editor/index.html': Buffer.from(html),
   'service/main.js': await readFile('dist/lsp/service/main.js'),
 })
+await writeFile('dist/SHA256SUMS', checksums.join('\n') + '\n')
