@@ -44,7 +44,7 @@ The last command builds both editions. Install a ZIP or its unpacked directory t
 | `dist/openchamber-go-to-definition.zip` | `dist/extension/` | `files` |
 | `dist/openchamber-go-to-definition-lsp.zip` | `dist/lsp/` | `files` and `service` for the executables in [`src/lsp/protocol.ts`](../src/lsp/protocol.ts) |
 
-The build also creates `dist/SHA256SUMS`. To verify the published ZIPs on Linux, download both archives and their matching [`SHA256SUMS`](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/SHA256SUMS) into one directory and run `sha256sum -c SHA256SUMS` there. A build from `main` may differ from the latest release. Download links point to a specific commit on the [`downloads` branch](https://github.com/sergioSN/openchamber-go-to-definition/tree/downloads) so you can retrieve the same files later.
+The build also creates `dist/SHA256SUMS`. To verify the published ZIPs on Linux, download both archives and their matching [`SHA256SUMS`](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/015163e0dd547ee570132ae14f99912cc8721178/v1.1.1/SHA256SUMS) into one directory and run `sha256sum -c SHA256SUMS` there. A build from `main` may differ from the latest release. Download links point to a specific commit on the [`downloads` branch](https://github.com/sergioSN/openchamber-go-to-definition/tree/downloads) so you can retrieve the same files later.
 
 | Command | What it does |
 | --- | --- |

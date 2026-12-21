@@ -4,7 +4,7 @@
 
 [Español](lsp.es.md) · [User guide](../README.md) · [Build and test](development.md)
 
-Start with the Git installation or the [standard ZIP](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition.zip). Both can follow imports and method calls when the source provides enough type information.
+Start with the Git installation or the [standard ZIP](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/015163e0dd547ee570132ae14f99912cc8721178/v1.1.1/openchamber-go-to-definition.zip). Both can follow imports and method calls when the source provides enough type information.
 
 A language server can help when a type is inferred. For example, given `const cart = load()` followed by `cart.checkout()`, the TypeScript server can inspect the return type of `load` to find the class that declares `checkout`. The optional edition asks the server for a definition over the Language Server Protocol (LSP). It falls back to local analysis if the request fails or returns no usable result.
 
@@ -13,7 +13,7 @@ A language server can help when a type is inferred. For example, given `const ca
 ## Setup
 
 1. Install the [server for your language](#server-commands) on the machine **running OpenChamber**. If your browser connects to a remote host, the executable must be on the `PATH` of the OpenChamber process there.
-2. Download [`openchamber-go-to-definition-lsp.zip`](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/b012b01685b837f585623a54c90fae76deadc80e/v1.1.0/openchamber-go-to-definition-lsp.zip). If you have the standard edition, save your work and remove that edition first. Both use the ID `go-to-definition`.
+2. Download [`openchamber-go-to-definition-lsp.zip`](https://raw.githubusercontent.com/sergioSN/openchamber-go-to-definition/015163e0dd547ee570132ae14f99912cc8721178/v1.1.1/openchamber-go-to-definition-lsp.zip). If you have the standard edition, save your work and remove that edition first. Both use the ID `go-to-definition`.
 3. In **Settings → Extensions → Add extension**, choose the ZIP and review the file and service permissions. Only the LSP ZIP includes a service.
 4. Open a file in **Files → Preview** and click **LSP**. Check the project path and choose **Enable LSP** if you trust the project and server. The first lookup starts the language server.
 5. Click a reference or press **F12**. For a single match, the status shows the server name or **Local analysis**. Click **LSP** again to stop sending requests from this editor. Each editor starts with LSP off.
