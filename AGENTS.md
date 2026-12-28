@@ -13,6 +13,6 @@ Para cambios sustanciales, lee también `ship-change` y sus referencias.
 
 ## Comprobaciones
 
-- Consulta [Desarrollo y pruebas](docs/development.md) y [`package.json`](package.json). Con Node.js 24.14 o posterior, instala las dependencias con `npm ci` y ejecuta `npm run lint` y `npm run bundle`. El segundo comando incluye los tipos, las pruebas y la validación del SDK de ambos ZIP.
-- Si cambia la navegación, el guardado o la instalación, ejecuta `npm run test:web`. Para cambios del servicio, añade `npm run test:lsp` y `TEST_LSP=1 npm run test:web` con los [servidores de prueba](docs/lsp.md#ejemplo-para-typescript-y-python).
+- Consulta [Desarrollo y pruebas](docs/development.md) y [`package.json`](package.json). Con Node.js 24.14 o posterior y pnpm 12.30.1, instala las dependencias con `pnpm install --frozen-lockfile` y ejecuta `pnpm run lint` y `pnpm run bundle`. El segundo comando incluye los tipos, las pruebas y la validación del SDK de ambos ZIP.
+- Si cambia la navegación, el guardado o la instalación, ejecuta `pnpm run test:web`. Para cambios del servicio, añade `pnpm run test:lsp` y `TEST_LSP=1 pnpm run test:web` con los [servidores de prueba](docs/lsp.es.md#ejemplo-para-typescript-y-python).
 - Edita el código en `src/`. Regenera `editor/main.js` y `NOTICE` con la compilación e incluye sus cambios para que la instalación por Git funcione. Actualiza la documentación afectada. Publica versiones solo con autorización.

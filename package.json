@@ -10,6 +10,7 @@
     "type": "git",
     "url": "git+https://github.com/sergioSN/openchamber-go-to-definition.git"
   },
+  "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": ">=24.14.0"
   },
@@ -69,10 +70,10 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "tsc --noEmit && node scripts/check.mjs",
-    "test": "npm run build && npm run check && node --test --test-isolation=none tests/*.test.ts",
-    "bundle": "npm test && node scripts/bundle.mjs",
-    "test:web": "npm run bundle && node scripts/test-web.mjs",
-    "test:lsp": "npm run build && node scripts/test-lsp.mjs",
+    "test": "pnpm run build && pnpm run check && node --test --test-isolation=none tests/*.test.ts",
+    "bundle": "pnpm test && node scripts/bundle.mjs",
+    "test:web": "pnpm run bundle && node scripts/test-web.mjs",
+    "test:lsp": "pnpm run build && node scripts/test-lsp.mjs",
     "format": "prettier --write src scripts tests editor package.json tsconfig.json",
     "lint": "prettier --check src scripts tests editor package.json tsconfig.json"
   },

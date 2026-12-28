@@ -10,25 +10,25 @@ Prepara el perfil según la guía de arranque. Usa `HARNESS_CHECKOUT` para indic
 
 ```sh
 python3 "$HARNESS_CHECKOUT/scripts/install-codex.py" --project "$PWD" --verify
-python3 "$HARNESS_CHECKOUT/scripts/harness.py" doctor --project "$PWD" --require node --require npm
+python3 "$HARNESS_CHECKOUT/scripts/harness.py" doctor --project "$PWD" --require node --require pnpm
 ```
 
 Para comprobar un perfil de OpenCode, usa el siguiente comando.
 
 ```sh
-python3 "$HARNESS_CHECKOUT/scripts/harness.py" doctor --project "$PWD" --client opencode --require node --require npm
+python3 "$HARNESS_CHECKOUT/scripts/harness.py" doctor --project "$PWD" --client opencode --require node --require pnpm
 ```
 
 Si trabajas con un perfil aislado, añade `--home "$PERFIL"` a cada comando. `PERFIL` apunta a la carpeta que contiene `.codex/` y `.agents/` o `.config/opencode/`. Estas comprobaciones leen el perfil en disco. Revisa también qué agentes y guías reconoce la sesión y lee las reglas indicadas en el arranque.
 
 ## Compilar
 
-Usa Node.js 24.14 o posterior y npm. Desde la raíz de la copia de trabajo, ejecuta los siguientes comandos.
+Usa Node.js 24.14 o posterior y pnpm 12.30.1. Con Corepack, ejecuta `corepack enable pnpm` una vez para usar la versión fijada en `package.json`. Desde la raíz de la copia de trabajo, ejecuta los siguientes comandos.
 
 ```sh
-npm ci
-npm run lint
-npm run bundle
+pnpm install --frozen-lockfile
+pnpm run lint
+pnpm run bundle
 ```
 
 El último comando genera dos distribuciones. Puedes instalar un ZIP o su carpeta desde **Configuración → Extensiones**. La instalación por Git usa la versión estándar, ya compilada en el repositorio. Antes de publicar un cambio en el editor, incluye en el mismo commit las versiones regeneradas de `editor/main.js` y `NOTICE`.
@@ -42,21 +42,22 @@ La compilación también genera `dist/SHA256SUMS`. Para verificar los ZIP public
 
 | Comando | Qué comprueba o genera |
 | --- | --- |
-| `npm run build` | Empaqueta el editor, el analizador y el servicio opcional, prueba el worker compilado sin los globales de Node y genera los avisos de licencia. |
-| `npm run check` | Comprueba los tipos y ejecuta el validador oficial de paquetes del SDK. |
-| `npm test` | Compila, valida y ejecuta las pruebas de navegación, resolución de rutas, cancelación y guardado. |
-| `npm run bundle` | Ejecuta las pruebas, valida las dos distribuciones con el SDK y compara los contenidos descomprimidos con los archivos originales. |
-| `npm run test:lsp` | Prueba el protocolo y las definiciones con dos servidores de lenguaje reales instalados aparte. |
-| `npm run test:web` | Genera los paquetes e instala uno en una instancia desechable de OpenChamber Web. |
-| `npm run format` | Aplica el formato de Prettier al código fuente. |
+| `pnpm run build` | Empaqueta el editor, el analizador y el servicio opcional, prueba el worker compilado sin los globales de Node y genera los avisos de licencia. |
+| `pnpm run check` | Comprueba los tipos y ejecuta el validador oficial de paquetes del SDK. |
+| `pnpm test` | Compila, valida y ejecuta las pruebas de navegación, resolución de rutas, cancelación y guardado. |
+| `pnpm run bundle` | Ejecuta las pruebas, valida las dos distribuciones con el SDK y compara los contenidos descomprimidos con los archivos originales. |
+| `pnpm run test:lsp` | Prueba el protocolo y las definiciones con dos servidores de lenguaje reales instalados aparte. |
+| `pnpm run test:web` | Genera los paquetes e instala uno en una instancia desechable de OpenChamber Web. |
+| `pnpm run format` | Aplica el formato de Prettier al código fuente. |
 
 ## Probar en OpenChamber Web
 
 La prueba completa usa Chrome o Chromium, Playwright y el servidor de OpenChamber Web 2.11.1. El servidor de prueba es opcional y se instala por separado para mantener pequeñas las dependencias de desarrollo.
 
 ```sh
-npm install --prefix dist/host @openchamber/web@2.11.1
-npm run test:web
+mkdir -p dist/host
+pnpm --dir dist/host add --ignore-workspace --ignore-scripts --save-exact @openchamber/web@2.11.1
+pnpm run test:web
 ```
 
 La prueba crea un directorio temporal con su propio perfil y copias de `examples/shop` y `examples/languages`. Instala el ZIP desde la interfaz y abre los archivos desde el árbol. Comprueba los saltos en todos los lenguajes y el historial mediante clics y teclado. Verifica en disco tanto el guardado manual como la acción de deshacer. Prueba también el selector de destinos, una declaración fuera de la pantalla y el intercambio de cambios sin guardar con la vista de código nativa. Al terminar cierra el navegador y el servidor y retira el directorio temporal.
@@ -81,8 +82,8 @@ Si falla una comprobación con el navegador abierto, revisa `dist/web-failure.pn
 Instala los servidores de TypeScript y Python según la [guía de configuración](lsp.es.md#ejemplo-para-typescript-y-python). Comprueba que sus ejecutables estén en el `PATH` de la sesión. En Linux o macOS ejecuta lo siguiente.
 
 ```sh
-npm run test:lsp
-TEST_LSP=1 npm run test:web
+pnpm run test:lsp
+TEST_LSP=1 pnpm run test:web
 ```
 
 La primera prueba inicia el servicio en `127.0.0.1` con un token aleatorio. Verifica la autenticación y las rutas, consulta dos servidores reales, desplaza la llamada y la definición sin guardar, y vuelve a comprobar la posición del archivo en disco tras cerrar los documentos. La segunda prueba verifica el proxy de OpenChamber Web, el diálogo de confianza y la selección exacta del método. Ninguna usa un perfil personal.
