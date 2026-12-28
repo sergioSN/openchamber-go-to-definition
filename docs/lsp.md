@@ -33,17 +33,18 @@ The extension uses fixed commands over standard input and output on the OpenCham
 | Go | `gopls` | Local analysis |
 | Rust | `rust-analyzer` | Local analysis |
 
-Where coverage is limited to local analysis, the command is configured but compatibility depends on your server version and setup. OpenChamber must be able to start the executable directly without a shell. On Windows the service looks for `.exe` files. npm `.cmd` wrappers alone will not work. The integration tests ran on Linux.
+Where coverage is limited to local analysis, the command is configured but compatibility depends on your server version and setup. OpenChamber must be able to start the executable directly without a shell. On Windows the service looks for `.exe` files. A `.cmd` wrapper alone will not work. The integration tests ran on Linux.
 
 <a name="ejemplo-para-typescript-y-python"></a>
 
 ### TypeScript and Python example
 
-On Linux or macOS with Node.js and npm, install both servers under your home directory. This leaves the open project untouched.
+On Linux or macOS with Node.js 24.14 or later and pnpm 12.30.1, install both servers under your home directory. This leaves the open project untouched.
 
 ```sh
 tools="$HOME/.local/share/oc-language-servers"
-npm install --prefix "$tools" typescript@5.9.3 typescript-language-server@6.1.0 pyright@1.1.414
+mkdir -p "$tools"
+pnpm --dir "$tools" add --ignore-workspace --ignore-scripts --save-exact typescript@5.9.3 typescript-language-server@6.1.0 pyright@1.1.414
 export PATH="$tools/node_modules/.bin:$PATH"
 command -v typescript-language-server
 command -v pyright-langserver

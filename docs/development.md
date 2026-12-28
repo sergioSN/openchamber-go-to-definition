@@ -14,13 +14,13 @@ Prepare the profile using the startup guide. Set `HARNESS_CHECKOUT` to a reviewe
 
 ```sh
 python3 "$HARNESS_CHECKOUT/scripts/install-codex.py" --project "$PWD" --verify
-python3 "$HARNESS_CHECKOUT/scripts/harness.py" doctor --project "$PWD" --require node --require npm
+python3 "$HARNESS_CHECKOUT/scripts/harness.py" doctor --project "$PWD" --require node --require pnpm
 ```
 
 For an OpenCode profile, run the following check.
 
 ```sh
-python3 "$HARNESS_CHECKOUT/scripts/harness.py" doctor --project "$PWD" --client opencode --require node --require npm
+python3 "$HARNESS_CHECKOUT/scripts/harness.py" doctor --project "$PWD" --client opencode --require node --require pnpm
 ```
 
 For an isolated profile, add `--home "$PROFILE"` to each command. Set `PROFILE` to the directory containing `.codex/` and `.agents/` or `.config/opencode/`. These checks read files on disk. Also check which agents and skills your session exposes and read the rules listed at startup.
@@ -29,12 +29,12 @@ For an isolated profile, add `--home "$PROFILE"` to each command. Set `PROFILE` 
 
 ## Build
 
-Use Node.js 24.14 or later and npm. From the repository root, run the following commands.
+Use Node.js 24.14 or later and pnpm 12.30.1. With Corepack, run `corepack enable pnpm` once to use the version pinned in `package.json`. From the repository root, run the following commands.
 
 ```sh
-npm ci
-npm run lint
-npm run bundle
+pnpm install --frozen-lockfile
+pnpm run lint
+pnpm run bundle
 ```
 
 The last command builds both editions. Install a ZIP or its unpacked directory through **Settings → Extensions**. Git installation uses the compiled standard edition tracked here. When you change the editor, include the regenerated `editor/main.js` and `NOTICE` in the same commit.
@@ -48,13 +48,13 @@ The build also creates `dist/SHA256SUMS`. To verify the published ZIPs on Linux,
 
 | Command | What it does |
 | --- | --- |
-| `npm run build` | Bundles the editor, analyzer and optional service, tests the compiled worker without Node globals and generates license notices. |
-| `npm run check` | Checks types and runs the official SDK package validator. |
-| `npm test` | Builds, validates and tests navigation, path resolution, cancellation and saving. |
-| `npm run bundle` | Runs the tests, validates both editions with the SDK and checks each extracted ZIP against the original files. |
-| `npm run test:lsp` | Tests the protocol and definition requests with two separately installed language servers. |
-| `npm run test:web` | Builds both ZIPs and installs one in a disposable OpenChamber Web instance. |
-| `npm run format` | Formats the source using Prettier. |
+| `pnpm run build` | Bundles the editor, analyzer and optional service, tests the compiled worker without Node globals and generates license notices. |
+| `pnpm run check` | Checks types and runs the official SDK package validator. |
+| `pnpm test` | Builds, validates and tests navigation, path resolution, cancellation and saving. |
+| `pnpm run bundle` | Runs the tests, validates both editions with the SDK and checks each extracted ZIP against the original files. |
+| `pnpm run test:lsp` | Tests the protocol and definition requests with two separately installed language servers. |
+| `pnpm run test:web` | Builds both ZIPs and installs one in a disposable OpenChamber Web instance. |
+| `pnpm run format` | Formats the source using Prettier. |
 
 <a name="probar-en-openchamber-web"></a>
 
@@ -63,8 +63,9 @@ The build also creates `dist/SHA256SUMS`. To verify the published ZIPs on Linux,
 The browser test uses Chrome or Chromium, Playwright and OpenChamber Web 2.11.1. Install the optional test host separately to keep the project's development dependencies small.
 
 ```sh
-npm install --prefix dist/host @openchamber/web@2.11.1
-npm run test:web
+mkdir -p dist/host
+pnpm --dir dist/host add --ignore-workspace --ignore-scripts --save-exact @openchamber/web@2.11.1
+pnpm run test:web
 ```
 
 The test creates a temporary profile and copies `examples/shop` and `examples/languages` into a disposable project. It installs the ZIP through the UI and opens files from the tree. It checks navigation in each language, mouse and keyboard history, manual saves and undo on disk, multiple matches, off-screen declarations and the transfer of unsaved changes to and from the native source view. It closes the browser and server and removes the temporary project on exit.
@@ -91,8 +92,8 @@ If a check fails with the browser open, inspect `dist/web-failure.png`. Keep thi
 Install the [TypeScript and Python servers](lsp.md#typescript-and-python-example) and check that their executables are on your shell's `PATH`. On Linux or macOS, run these commands.
 
 ```sh
-npm run test:lsp
-TEST_LSP=1 npm run test:web
+pnpm run test:lsp
+TEST_LSP=1 pnpm run test:web
 ```
 
 The first test starts the service on `127.0.0.1` with a random token. It checks authentication and paths, queries both real servers, moves the call and definition in unsaved buffers and checks disk positions after closing the documents. The second test exercises the OpenChamber Web proxy, trust dialog and exact method selection. Both use isolated test data.

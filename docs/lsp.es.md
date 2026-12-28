@@ -31,15 +31,16 @@ El ZIP opcional ejecuta estos comandos fijos en el equipo de OpenChamber y usa l
 | Go | `gopls` | Análisis local |
 | Rust | `rust-analyzer` | Análisis local |
 
-En las filas que solo tienen pruebas de análisis local, el comando está configurado y su funcionamiento depende de la versión y los requisitos del servidor. OpenChamber debe poder iniciar el ejecutable directamente, sin un intérprete de comandos. En Windows se buscan ejecutables `.exe`. Los lanzadores `.cmd` de npm requieren un ejecutable compatible. Las pruebas se hicieron en Linux.
+En las filas que solo tienen pruebas de análisis local, el comando está configurado y su funcionamiento depende de la versión y los requisitos del servidor. OpenChamber debe poder iniciar el ejecutable directamente, sin un intérprete de comandos. En Windows se buscan ejecutables `.exe`. Los lanzadores `.cmd` requieren un ejecutable compatible. Las pruebas se hicieron en Linux.
 
 ### Ejemplo para TypeScript y Python
 
-En un equipo de desarrollo con Node y npm puedes instalar ambos servidores en una carpeta de herramientas de tu cuenta. Este ejemplo para Linux y macOS no modifica el proyecto abierto.
+En un equipo de desarrollo con Node.js 24.14 o posterior y pnpm 12.30.1 puedes instalar ambos servidores en una carpeta de herramientas de tu cuenta. Este ejemplo para Linux y macOS no modifica el proyecto abierto.
 
 ```sh
 tools="$HOME/.local/share/oc-language-servers"
-npm install --prefix "$tools" typescript@5.9.3 typescript-language-server@6.1.0 pyright@1.1.414
+mkdir -p "$tools"
+pnpm --dir "$tools" add --ignore-workspace --ignore-scripts --save-exact typescript@5.9.3 typescript-language-server@6.1.0 pyright@1.1.414
 export PATH="$tools/node_modules/.bin:$PATH"
 command -v typescript-language-server
 command -v pyright-langserver
