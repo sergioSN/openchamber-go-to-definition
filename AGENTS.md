@@ -1,7 +1,7 @@
 # Go to Definition para OpenChamber
 
 Usa **ai-de-harness** en la revisión de [`.harness-lock.json`](.harness-lock.json).
-En Codex Cloud sigue la [comprobación explícita de arranque](https://github.com/sergioSN/opencode-harness/blob/74319e9a386dfcac638f1f44c4ae7d8ccb3ab9a2/docs/codex.md#inicio-explícito-de-cada-tarea-en-codex-cloud).
+En Codex Cloud sigue la [comprobación explícita de arranque](https://github.com/sergioSN/opencode-harness/blob/e429e65ebe581e1d195b3e046e2c8f3256326ac9/docs/codex.md#inicio-explícito-de-cada-tarea-en-codex-cloud).
 Antes de editar, verifica el perfil y lee las reglas comunes y este archivo.
 Para cambios sustanciales, lee también `ship-change` y sus referencias.
 
